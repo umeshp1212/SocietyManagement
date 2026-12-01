@@ -34,7 +34,7 @@ public class TenantNotificationService {
     private final NocCertificatePdfService nocCertificatePdfService;
 
     private static final java.time.format.DateTimeFormatter DATE_FMT =
-            java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy");
+            java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     /**
      * Email the unit's primary owner (CC the tenant when an email is present) that the

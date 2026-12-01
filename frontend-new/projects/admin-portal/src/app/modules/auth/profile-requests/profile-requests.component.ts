@@ -50,7 +50,7 @@ import { environment } from '@env/environment';
                     <div class="request-info">
                       <div class="owner-name">{{ req.ownerName }}</div>
                       <div class="unit-number">Unit: {{ req.unitNumber }}</div>
-                      <div class="request-date">{{ req.createdOn | date:'dd MMM yyyy, HH:mm' }}</div>
+                      <div class="request-date">{{ req.createdOn | date:'dd-MM-yyyy HH:mm' }}</div>
                     </div>
                     <span class="status-chip pending">PENDING</span>
                   </div>
@@ -138,7 +138,7 @@ import { environment } from '@env/environment';
 
               <ng-container matColumnDef="date">
                 <th mat-header-cell *matHeaderCellDef>Requested</th>
-                <td mat-cell *matCellDef="let r">{{ r.createdOn | date:'dd MMM yyyy' }}</td>
+                <td mat-cell *matCellDef="let r">{{ r.createdOn | date:'dd-MM-yyyy' }}</td>
               </ng-container>
 
               <ng-container matColumnDef="reviewedBy">
@@ -146,7 +146,7 @@ import { environment } from '@env/environment';
                 <td mat-cell *matCellDef="let r">
                   {{ r.reviewedBy || '-' }}
                   <small *ngIf="r.reviewedOn" class="text-muted">
-                    <br>{{ r.reviewedOn | date:'dd MMM' }}
+                    <br>{{ r.reviewedOn | date:'dd-MM-yyyy' }}
                   </small>
                 </td>
               </ng-container>

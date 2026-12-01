@@ -44,7 +44,7 @@ import java.util.Map;
 @Slf4j
 public class PaymentReminderService {
 
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd MMM yyyy");
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     // Nullable: when mail is not configured the bean is absent and we degrade gracefully.
     @Autowired(required = false)

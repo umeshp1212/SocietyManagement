@@ -68,7 +68,7 @@ import { BackButtonComponent } from '@shared/components/back-button';
         </mat-card-header>
         <mat-card-content>
           <div class="detail-grid">
-            <div><strong>Rent Start:</strong> {{ tenant.rentStartDate }}</div>
+            <div><strong>Rent Start:</strong> {{ tenant.rentStartDate | date }}</div>
             <div><strong>Rent End:</strong> {{ tenant.rentEndDate || 'Not specified' }}</div>
             <div><strong>Monthly Rent:</strong> {{ tenant.monthlyRentAmount ? '₹ ' + tenant.monthlyRentAmount : '-' }}</div>
             <div><strong>Security Deposit:</strong> {{ tenant.securityDeposit ? '₹ ' + tenant.securityDeposit : '-' }}</div>
@@ -197,7 +197,7 @@ import { BackButtonComponent } from '@shared/components/back-button';
         </mat-card-header>
         <mat-card-content>
           <div class="detail-grid">
-            <div><strong>Move-out Date:</strong> {{ tenant.moveOutDate }}</div>
+            <div><strong>Move-out Date:</strong> {{ tenant.moveOutDate | date }}</div>
             <div><strong>Reason:</strong> {{ tenant.moveOutReason || '-' }}</div>
           </div>
         </mat-card-content>

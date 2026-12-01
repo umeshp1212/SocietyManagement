@@ -62,12 +62,12 @@ import { BackButtonComponent } from '@shared/components/back-button';
               </ng-container>
               <ng-container matColumnDef="ownershipStartDate">
                 <th mat-header-cell *matHeaderCellDef>From</th>
-                <td mat-cell *matCellDef="let h">{{ h.ownershipStartDate }}</td>
+                <td mat-cell *matCellDef="let h">{{ h.ownershipStartDate | date }}</td>
               </ng-container>
               <ng-container matColumnDef="ownershipEndDate">
                 <th mat-header-cell *matHeaderCellDef>To</th>
                 <td mat-cell *matCellDef="let h">
-                  <span *ngIf="h.ownershipEndDate">{{ h.ownershipEndDate }}</span>
+                  <span *ngIf="h.ownershipEndDate">{{ h.ownershipEndDate | date }}</span>
                   <span *ngIf="!h.ownershipEndDate" class="status-badge active">Current</span>
                 </td>
               </ng-container>
@@ -107,7 +107,7 @@ import { BackButtonComponent } from '@shared/components/back-button';
               </ng-container>
               <ng-container matColumnDef="rentStartDate">
                 <th mat-header-cell *matHeaderCellDef>Move In</th>
-                <td mat-cell *matCellDef="let t">{{ t.rentStartDate }}</td>
+                <td mat-cell *matCellDef="let t">{{ t.rentStartDate | date }}</td>
               </ng-container>
               <ng-container matColumnDef="rentEndDate">
                 <th mat-header-cell *matHeaderCellDef>Agreement End</th>

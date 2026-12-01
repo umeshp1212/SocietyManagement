@@ -132,7 +132,7 @@ public class TransactionExportService {
         Sheet sheet = wb.createSheet("Settlements");
         String[] h = {"Sr", "Settlement Date", "Settlement UTR", "Payments", "Gross Amount", "Gateway Charges",
                 "Settlement Amount", "Units Involved"};
-        int row = titleBlock(sheet, s, settings, "Cashfree Settlements " + start + " to " + end, h.length);
+        int row = titleBlock(sheet, s, settings, "Cashfree Settlements " + fmt(start) + " to " + fmt(end), h.length);
         row = header(sheet, s, row, h);
 
         int sr = 1;
@@ -156,7 +156,7 @@ public class TransactionExportService {
             Line first = cycle.get(0);
             Row r = sheet.createRow(row++);
             num(r, 0, s.text, sr++);
-            text(r, 1, s.text, first.settlementDate);
+            text(r, 1, s.text, fmt(first.settlementDate));
             text(r, 2, s.text, first.utr);
             num(r, 3, s.text, count);
             amount(r, 4, s.amount, gross);
@@ -183,7 +183,7 @@ public class TransactionExportService {
         Sheet sheet = wb.createSheet("Settlement Details");
         String[] h = {"Sr", "Settlement Date", "Settlement UTR", "Type", "Payment Date", "Unit", "Payer",
                 "Receipt No", "Order Id", "Cashfree Payment Id", "Amount", "Gateway Charges", "Net Settled"};
-        int row = titleBlock(sheet, s, settings, "Settlement-wise Payment Details " + start + " to " + end, h.length);
+        int row = titleBlock(sheet, s, settings, "Settlement-wise Payment Details " + fmt(start) + " to " + fmt(end), h.length);
         row = header(sheet, s, row, h);
 
         int sr = 1;
@@ -193,10 +193,10 @@ public class TransactionExportService {
             Row r = sheet.createRow(row++);
             int c = 0;
             num(r, c++, s.text, sr++);
-            text(r, c++, s.text, l.settlementDate);
+            text(r, c++, s.text, fmt(l.settlementDate));
             text(r, c++, s.text, l.utr);
             text(r, c++, s.text, l.eventType);
-            text(r, c++, s.text, p != null && p.getPaymentDate() != null ? p.getPaymentDate().toString() : "");
+            text(r, c++, s.text, p != null && p.getPaymentDate() != null ? fmt(p.getPaymentDate()) : "");
             text(r, c++, s.text, p != null ? unitNo(p) : "NOT FOUND IN SYSTEM");
             text(r, c++, s.text, p != null ? p.getPayerName() : "");
             text(r, c++, s.text, p != null ? p.getReceiptNumber() : "");
@@ -221,7 +221,7 @@ public class TransactionExportService {
                                LocalDate end, List<Line> lines) {
         Sheet sheet = wb.createSheet("Unit-wise");
         String[] h = {"Sr", "Unit", "Payer", "No. of Payments", "Amount", "Gateway Charges", "Net Settled"};
-        int row = titleBlock(sheet, s, settings, "Unit-wise Settled Total " + start + " to " + end, h.length);
+        int row = titleBlock(sheet, s, settings, "Unit-wise Settled Total " + fmt(start) + " to " + fmt(end), h.length);
         row = header(sheet, s, row, h);
 
         Map<String, Object[]> g = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
@@ -289,6 +289,20 @@ public class TransactionExportService {
             }
         }
         return BigDecimal.ZERO;
+    }
+
+    /** dd-MM-yyyy for display; sorting/grouping keep using the ISO string. */
+    private static String fmt(LocalDate d) {
+        return d == null ? "" : d.format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+    }
+
+    private static String fmt(String iso) {
+        if (iso == null || iso.length() < 10) return iso == null ? "" : iso;
+        try {
+            return fmt(LocalDate.parse(iso.substring(0, 10)));
+        } catch (java.time.format.DateTimeParseException e) {
+            return iso;
+        }
     }
 
     private static String dateOnly(String iso) {

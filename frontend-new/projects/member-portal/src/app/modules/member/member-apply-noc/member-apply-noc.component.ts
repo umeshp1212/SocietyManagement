@@ -99,7 +99,7 @@ import { SearchableSelectComponent } from '@shared/components/searchable-select'
             </div>
             <div class="req-meta">
               <span *ngIf="r.addressee">To: {{ r.addressee }} | </span>
-              {{ r.createdOn | date:'dd MMM yyyy, HH:mm' }}
+              {{ r.createdOn | date:'dd-MM-yyyy HH:mm' }}
               <span *ngIf="r.rejectionReason"> | Reason: {{ r.rejectionReason }}</span>
             </div>
             <div class="req-actions" *ngIf="r.status === 'APPROVED'">

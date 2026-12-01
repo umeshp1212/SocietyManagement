@@ -52,7 +52,7 @@ import { environment } from '@env/environment';
                         <mat-icon>phone</mat-icon> {{ req.mobile }}
                       </div>
                       <div class="detail-row meta">
-                        <mat-icon>schedule</mat-icon> {{ req.createdOn | date:'dd MMM yyyy, HH:mm' }}
+                        <mat-icon>schedule</mat-icon> {{ req.createdOn | date:'dd-MM-yyyy HH:mm' }}
                         <span class="verified-badge" *ngIf="req.emailVerified">
                           <mat-icon>verified</mat-icon> Email Verified
                         </span>
@@ -153,7 +153,7 @@ import { environment } from '@env/environment';
               </ng-container>
               <ng-container matColumnDef="date">
                 <th mat-header-cell *matHeaderCellDef>Date</th>
-                <td mat-cell *matCellDef="let r">{{ r.createdOn | date:'dd MMM yyyy' }}</td>
+                <td mat-cell *matCellDef="let r">{{ r.createdOn | date:'dd-MM-yyyy' }}</td>
               </ng-container>
               <ng-container matColumnDef="reviewedBy">
                 <th mat-header-cell *matHeaderCellDef>Reviewed By</th>

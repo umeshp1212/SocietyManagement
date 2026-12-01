@@ -148,7 +148,7 @@ import { AuthService } from '@core/services/auth.service';
         </ng-container>
         <ng-container matColumnDef="dueDate">
           <th mat-header-cell *matHeaderCellDef>Due Date</th>
-          <td mat-cell *matCellDef="let bill">{{ bill.dueDate | date:'mediumDate' }}</td>
+          <td mat-cell *matCellDef="let bill">{{ bill.dueDate | date:'dd-MM-yyyy' }}</td>
         </ng-container>
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef>Actions</th>

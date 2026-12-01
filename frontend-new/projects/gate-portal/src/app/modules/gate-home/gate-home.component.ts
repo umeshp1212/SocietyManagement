@@ -309,7 +309,7 @@ const VISITOR_CATEGORIES: VisitorCategory[] = [
               </div>
               <div class="hist-meta">
                 Flat {{ r.unitNumber }}
-                <span *ngIf="r.createdOn"> · {{ r.createdOn | date:'dd MMM, HH:mm' }}</span>
+                <span *ngIf="r.createdOn"> · {{ r.createdOn | date:'dd-MM-yyyy HH:mm' }}</span>
                 <span *ngIf="r.createdBy"> · by {{ r.createdBy }}</span>
                 <span *ngIf="r.decidedBy"> · decided by {{ r.decidedBy }}</span>
               </div>

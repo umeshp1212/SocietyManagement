@@ -62,7 +62,7 @@ import { FcmService } from '@core/services/fcm.service';
             <div class="req-sub" *ngIf="r.purpose">{{ r.purpose }}</div>
             <div class="req-meta">
               Flat {{ r.unitNumber }}
-              <span *ngIf="r.createdOn"> · {{ r.createdOn | date:'dd MMM, HH:mm' }}</span>
+              <span *ngIf="r.createdOn"> · {{ r.createdOn | date:'dd-MM-yyyy HH:mm' }}</span>
             </div>
           </div>
         </div>

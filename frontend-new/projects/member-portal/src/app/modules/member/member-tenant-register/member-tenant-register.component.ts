@@ -9,7 +9,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MemberAuthService, MemberUnitInfo } from '@core/services/member-auth.service';
@@ -22,7 +21,7 @@ import { SearchableSelectComponent } from '@shared/components/searchable-select'
     CommonModule, FormsModule,
     MatCardModule, MatButtonModule, MatIconModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
-    MatDatepickerModule, MatNativeDateModule,
+    MatDatepickerModule,
     MatSnackBarModule, MatProgressSpinnerModule, SearchableSelectComponent
   ],
   template: `

@@ -57,7 +57,7 @@ import { BackButtonComponent } from '@shared/components/back-button';
         <mat-card-content>
           <div class="detail-grid">
             <div><strong>Voucher No:</strong> {{ voucher.voucherNumber }}</div>
-            <div><strong>Date:</strong> {{ voucher.voucherDate }}</div>
+            <div><strong>Date:</strong> {{ voucher.voucherDate | date }}</div>
             <div><strong>Type:</strong> {{ voucher.voucherType }}</div>
             <div><strong>Financial Year:</strong> {{ voucher.financialYear }}</div>
             <div><strong>Category:</strong> {{ voucher.category.replace('_', ' ') }}</div>
@@ -96,7 +96,7 @@ import { BackButtonComponent } from '@shared/components/back-button';
             <mat-divider></mat-divider>
             <div class="detail-grid" style="margin-top: 12px;">
               <div><strong>Cancelled By:</strong> {{ voucher.cancelledBy }}</div>
-              <div><strong>Cancelled On:</strong> {{ voucher.cancelledOn }}</div>
+              <div><strong>Cancelled On:</strong> {{ voucher.cancelledOn | date }}</div>
               <div class="full-width"><strong>Reason:</strong> {{ voucher.cancellationReason }}</div>
             </div>
           </div>

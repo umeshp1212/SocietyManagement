@@ -133,7 +133,7 @@ import {
             <ng-container matColumnDef="paymentDate">
               <th mat-header-cell *matHeaderCellDef>Date</th>
               <td mat-cell *matCellDef="let row">
-                {{ row.paymentDate | date:'mediumDate' }}
+                {{ row.paymentDate | date:'dd-MM-yyyy' }}
               </td>
             </ng-container>
 

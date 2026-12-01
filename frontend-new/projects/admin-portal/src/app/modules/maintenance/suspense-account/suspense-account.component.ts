@@ -171,7 +171,7 @@ interface UnitOption {
           <table mat-table [dataSource]="entries" class="mat-elevation-z0">
             <ng-container matColumnDef="receivedDate">
               <th mat-header-cell *matHeaderCellDef>Date</th>
-              <td mat-cell *matCellDef="let e">{{ e.receivedDate }}</td>
+              <td mat-cell *matCellDef="let e">{{ e.receivedDate | date }}</td>
             </ng-container>
             <ng-container matColumnDef="amount">
               <th mat-header-cell *matHeaderCellDef>Amount</th>
@@ -240,7 +240,7 @@ interface UnitOption {
         <mat-card-content>
           <p>Amount: <strong>{{ selectedEntry?.amount | currency:'INR' }}</strong>
             | Ref: {{ selectedEntry?.referenceNumber || 'N/A' }}
-            | Date: {{ selectedEntry?.receivedDate }}</p>
+            | Date: {{ selectedEntry?.receivedDate | date }}</p>
 
           <app-searchable-select
             [(ngModel)]="assignForm.unitId"

@@ -13,7 +13,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -66,7 +65,7 @@ interface StatusOption {
     MatTableModule, MatPaginatorModule,
     MatButtonModule, MatIconModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
-    MatDatepickerModule, MatNativeDateModule,
+    MatDatepickerModule,
     MatProgressSpinnerModule, MatTooltipModule, MatDialogModule,
     CurrencyPipe, DatePipe,
     TdsStatusBadgeComponent, TdsSummaryCardsComponent
@@ -214,7 +213,7 @@ interface StatusOption {
 
           <ng-container matColumnDef="deductionDate">
             <th mat-header-cell *matHeaderCellDef>Deduction Date</th>
-            <td mat-cell *matCellDef="let l">{{ l.deductionDate | date:'dd MMM yyyy' }}</td>
+            <td mat-cell *matCellDef="let l">{{ l.deductionDate | date:'dd-MM-yyyy' }}</td>
           </ng-container>
 
           <ng-container matColumnDef="status">

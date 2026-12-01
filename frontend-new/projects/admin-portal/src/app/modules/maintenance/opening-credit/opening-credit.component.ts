@@ -117,7 +117,7 @@ interface UnitOption {
             </ng-container>
             <ng-container matColumnDef="receivedDate">
               <th mat-header-cell *matHeaderCellDef>Date</th>
-              <td mat-cell *matCellDef="let c">{{ c.receivedDate }}</td>
+              <td mat-cell *matCellDef="let c">{{ c.receivedDate | date }}</td>
             </ng-container>
             <ng-container matColumnDef="amount">
               <th mat-header-cell *matHeaderCellDef>Amount</th>

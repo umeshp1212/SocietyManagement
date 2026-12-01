@@ -69,7 +69,7 @@ interface VisitorRequestRow {
           <table mat-table [dataSource]="rows" *ngIf="rows.length > 0" class="full-width">
             <ng-container matColumnDef="when">
               <th mat-header-cell *matHeaderCellDef>When</th>
-              <td mat-cell *matCellDef="let r">{{ r.createdOn | date:'dd MMM yyyy, HH:mm' }}</td>
+              <td mat-cell *matCellDef="let r">{{ r.createdOn | date:'dd-MM-yyyy HH:mm' }}</td>
             </ng-container>
             <ng-container matColumnDef="flat">
               <th mat-header-cell *matHeaderCellDef>Flat</th>

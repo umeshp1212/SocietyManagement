@@ -145,7 +145,7 @@ import { environment } from '@env/environment';
       </div>
       <table mat-table [dataSource]="vouchers" class="mat-elevation-z2">
         <ng-container matColumnDef="voucherNumber"><th mat-header-cell *matHeaderCellDef>Voucher No.</th><td mat-cell *matCellDef="let v">{{ v.voucherNumber }}</td></ng-container>
-        <ng-container matColumnDef="voucherDate"><th mat-header-cell *matHeaderCellDef>Date</th><td mat-cell *matCellDef="let v">{{ v.voucherDate }}</td></ng-container>
+        <ng-container matColumnDef="voucherDate"><th mat-header-cell *matHeaderCellDef>Date</th><td mat-cell *matCellDef="let v">{{ v.voucherDate | date }}</td></ng-container>
         <ng-container matColumnDef="voucherType"><th mat-header-cell *matHeaderCellDef>Type</th><td mat-cell *matCellDef="let v">{{ v.voucherType }}</td></ng-container>
         <ng-container matColumnDef="description"><th mat-header-cell *matHeaderCellDef>Description</th><td mat-cell *matCellDef="let v">{{ v.description | slice:0:40 }}...</td></ng-container>
         <ng-container matColumnDef="referenceNumber"><th mat-header-cell *matHeaderCellDef>Cheque No.</th><td mat-cell *matCellDef="let v">{{ v.referenceNumber || '-' }}</td></ng-container>

@@ -7,7 +7,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
 import { MatTableModule } from '@angular/material/table';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -41,7 +40,7 @@ export interface CreateRemittanceDialogData {
     CommonModule, ReactiveFormsModule,
     MatDialogModule, MatButtonModule, MatIconModule,
     MatFormFieldModule, MatInputModule,
-    MatDatepickerModule, MatNativeDateModule,
+    MatDatepickerModule,
     MatTableModule, MatCheckboxModule,
     MatProgressSpinnerModule, MatSnackBarModule,
     CurrencyPipe, DatePipe, TdsStatusBadgeComponent
@@ -94,7 +93,7 @@ export interface CreateRemittanceDialogData {
             <!-- Deduction Date -->
             <ng-container matColumnDef="deductionDate">
               <th mat-header-cell *matHeaderCellDef>Deducted On</th>
-              <td mat-cell *matCellDef="let line">{{ line.deductionDate | date:'dd MMM yyyy' }}</td>
+              <td mat-cell *matCellDef="let line">{{ line.deductionDate | date:'dd-MM-yyyy' }}</td>
             </ng-container>
 
             <!-- Section -->

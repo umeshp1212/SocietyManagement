@@ -47,8 +47,8 @@ import { BackButtonComponent } from '@shared/components/back-button';
             <div class="info-item"><span class="label">Owner</span><span class="value">{{ bill.ownerName }}</span></div>
             <div class="info-item"><span class="label">Area (Sq.Ft)</span><span class="value">{{ bill.unitAreaSqft || '-' }}</span></div>
             <div class="info-item"><span class="label">Bill Period</span><span class="value">{{ bill.billPeriod }}</span></div>
-            <div class="info-item"><span class="label">Bill Date</span><span class="value">{{ bill.billDate | date:'mediumDate' }}</span></div>
-            <div class="info-item"><span class="label">Due Date</span><span class="value">{{ bill.dueDate | date:'mediumDate' }}</span></div>
+            <div class="info-item"><span class="label">Bill Date</span><span class="value">{{ bill.billDate | date:'dd-MM-yyyy' }}</span></div>
+            <div class="info-item"><span class="label">Due Date</span><span class="value">{{ bill.dueDate | date:'dd-MM-yyyy' }}</span></div>
             <div class="info-item">
               <span class="label">Status</span>
               <span class="status-badge" [ngClass]="bill.status?.toLowerCase()">{{ bill.status }}</span>
@@ -196,7 +196,7 @@ import { BackButtonComponent } from '@shared/components/back-button';
           <table mat-table [dataSource]="payments" class="mat-elevation-z1" *ngIf="payments.length > 0">
             <ng-container matColumnDef="paymentDate">
               <th mat-header-cell *matHeaderCellDef>Date</th>
-              <td mat-cell *matCellDef="let p">{{ p.paymentDate | date:'mediumDate' }}</td>
+              <td mat-cell *matCellDef="let p">{{ p.paymentDate | date:'dd-MM-yyyy' }}</td>
             </ng-container>
             <ng-container matColumnDef="amount">
               <th mat-header-cell *matHeaderCellDef>Amount</th>
@@ -260,7 +260,7 @@ import { BackButtonComponent } from '@shared/components/back-button';
           <table mat-table [dataSource]="advanceCredit" class="mat-elevation-z1">
             <ng-container matColumnDef="receivedDate">
               <th mat-header-cell *matHeaderCellDef>Date</th>
-              <td mat-cell *matCellDef="let c">{{ c.receivedDate | date:'mediumDate' }}</td>
+              <td mat-cell *matCellDef="let c">{{ c.receivedDate | date:'dd-MM-yyyy' }}</td>
             </ng-container>
             <ng-container matColumnDef="payerName">
               <th mat-header-cell *matHeaderCellDef>Payer</th>
@@ -301,7 +301,7 @@ import { BackButtonComponent } from '@shared/components/back-button';
           <table mat-table [dataSource]="ledger" class="mat-elevation-z1" *ngIf="ledger.length > 0">
             <ng-container matColumnDef="performedOn">
               <th mat-header-cell *matHeaderCellDef>When</th>
-              <td mat-cell *matCellDef="let e">{{ e.performedOn | date:'medium' }}</td>
+              <td mat-cell *matCellDef="let e">{{ e.performedOn | date:'dd-MM-yyyy HH:mm' }}</td>
             </ng-container>
             <ng-container matColumnDef="entryType">
               <th mat-header-cell *matHeaderCellDef>Event</th>

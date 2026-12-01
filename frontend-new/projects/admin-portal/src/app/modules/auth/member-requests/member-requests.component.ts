@@ -50,7 +50,7 @@ import { TenantService } from '@core/services/tenant.service';
                       <div class="detail"><mat-icon>email</mat-icon> {{ req.email }}</div>
                       <div class="detail"><mat-icon>phone</mat-icon> {{ req.mobile }}</div>
                       <div class="detail meta">
-                        <mat-icon>schedule</mat-icon> {{ req.createdOn | date:'dd MMM yyyy, HH:mm' }}
+                        <mat-icon>schedule</mat-icon> {{ req.createdOn | date:'dd-MM-yyyy HH:mm' }}
                         <span class="verified" *ngIf="req.emailVerified"><mat-icon>verified</mat-icon> Email Verified</span>
                       </div>
                     </div>
@@ -120,7 +120,7 @@ import { TenantService } from '@core/services/tenant.service';
                   <div class="row-between">
                     <div>
                       <div class="detail"><strong>{{ req.ownerName }}</strong></div>
-                      <div class="detail meta">{{ req.unitNumber }} | {{ req.createdOn | date:'dd MMM yyyy, HH:mm' }}</div>
+                      <div class="detail meta">{{ req.unitNumber }} | {{ req.createdOn | date:'dd-MM-yyyy HH:mm' }}</div>
                     </div>
                     <span class="chip pending">PENDING</span>
                   </div>
@@ -197,8 +197,8 @@ import { TenantService } from '@core/services/tenant.service';
                       <div class="detail"><mat-icon>phone</mat-icon> {{ req.contactNumber }}</div>
                       <div class="detail" *ngIf="req.email"><mat-icon>email</mat-icon> {{ req.email }}</div>
                       <div class="detail meta">
-                        <mat-icon>event</mat-icon> Agreement from {{ req.rentStartDate | date:'dd MMM yyyy' }}
-                        <span *ngIf="req.rentEndDate"> to {{ req.rentEndDate | date:'dd MMM yyyy' }}</span>
+                        <mat-icon>event</mat-icon> Agreement from {{ req.rentStartDate | date:'dd-MM-yyyy' }}
+                        <span *ngIf="req.rentEndDate"> to {{ req.rentEndDate | date:'dd-MM-yyyy' }}</span>
                       </div>
                     </div>
                     <span class="chip pending">PENDING</span>
@@ -257,7 +257,7 @@ import { TenantService } from '@core/services/tenant.service';
                         <span *ngIf="req.unitNumber">&nbsp;|&nbsp;{{ req.unitNumber }}</span></div>
                       <div class="detail" *ngIf="req.addressee"><mat-icon>business</mat-icon> To: {{ req.addressee }}</div>
                       <div class="detail" *ngIf="req.details"><mat-icon>notes</mat-icon> {{ req.details }}</div>
-                      <div class="detail meta"><mat-icon>schedule</mat-icon> {{ req.createdOn | date:'dd MMM yyyy, HH:mm' }}</div>
+                      <div class="detail meta"><mat-icon>schedule</mat-icon> {{ req.createdOn | date:'dd-MM-yyyy HH:mm' }}</div>
                     </div>
                     <span class="chip pending">PENDING</span>
                   </div>

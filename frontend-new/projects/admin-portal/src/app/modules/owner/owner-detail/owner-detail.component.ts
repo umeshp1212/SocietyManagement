@@ -80,7 +80,7 @@ import { BackButtonComponent } from '@shared/components/back-button';
             </ng-container>
             <ng-container matColumnDef="ownershipStartDate">
               <th mat-header-cell *matHeaderCellDef>From</th>
-              <td mat-cell *matCellDef="let h">{{ h.ownershipStartDate }}</td>
+              <td mat-cell *matCellDef="let h">{{ h.ownershipStartDate | date }}</td>
             </ng-container>
             <ng-container matColumnDef="ownershipEndDate">
               <th mat-header-cell *matHeaderCellDef>To</th>

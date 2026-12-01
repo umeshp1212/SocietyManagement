@@ -9,7 +9,6 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { VendorService } from '@core/services/vendor.service';
@@ -22,7 +21,7 @@ import { BackButtonComponent } from '@shared/components/back-button';
   imports: [
     CommonModule, RouterModule, FormsModule, MatTableModule, MatButtonModule,
     MatIconModule, MatCardModule, MatFormFieldModule, MatInputModule,
-    MatDatepickerModule, MatNativeDateModule, MatChipsModule, MatProgressSpinnerModule,
+    MatDatepickerModule, MatChipsModule, MatProgressSpinnerModule,
     BackButtonComponent
   ],
   template: `
@@ -87,7 +86,7 @@ import { BackButtonComponent } from '@shared/components/back-button';
       <table mat-table [dataSource]="ledger?.entries || []" class="mat-elevation-z2" *ngIf="!loading">
         <ng-container matColumnDef="voucherDate">
           <th mat-header-cell *matHeaderCellDef>Date</th>
-          <td mat-cell *matCellDef="let entry">{{ entry.voucherDate | date:'dd/MM/yyyy' }}</td>
+          <td mat-cell *matCellDef="let entry">{{ entry.voucherDate | date:'dd-MM-yyyy' }}</td>
         </ng-container>
 
         <ng-container matColumnDef="voucherNumber">

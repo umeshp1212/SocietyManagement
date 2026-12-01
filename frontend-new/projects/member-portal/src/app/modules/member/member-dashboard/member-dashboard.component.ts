@@ -276,8 +276,8 @@ import { FcmService } from '@core/services/fcm.service';
                           </div>
 
                           <div class="bill-meta">
-                            <span *ngIf="bill.billDate">Bill Date: {{ bill.billDate | date:'dd MMM yyyy' }}</span>
-                            <span *ngIf="bill.dueDate">Due Date: {{ bill.dueDate | date:'dd MMM yyyy' }}</span>
+                            <span *ngIf="bill.billDate">Bill Date: {{ bill.billDate | date:'dd-MM-yyyy' }}</span>
+                            <span *ngIf="bill.dueDate">Due Date: {{ bill.dueDate | date:'dd-MM-yyyy' }}</span>
                             <button mat-stroked-button color="primary" class="download-btn"
                                     (click)="downloadBill(bill); $event.stopPropagation()">
                               <mat-icon>download</mat-icon> Download Bill
@@ -317,7 +317,7 @@ import { FcmService } from '@core/services/fcm.service';
 
                   <ng-container matColumnDef="paymentDate">
                     <th mat-header-cell *matHeaderCellDef>Date</th>
-                    <td mat-cell *matCellDef="let p">{{ p.paymentDate | date:'dd MMM yyyy' }}</td>
+                    <td mat-cell *matCellDef="let p">{{ p.paymentDate | date:'dd-MM-yyyy' }}</td>
                   </ng-container>
 
                   <ng-container matColumnDef="amount">

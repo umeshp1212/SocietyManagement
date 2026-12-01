@@ -140,7 +140,7 @@ import { MemberAuthService } from '@core/services/member-auth.service';
                 Email: {{ req.oldEmailMasked }} &rarr; {{ req.newEmailMasked }}
               </div>
               <div class="request-meta">
-                {{ req.createdOn | date:'dd MMM yyyy, HH:mm' }}
+                {{ req.createdOn | date:'dd-MM-yyyy HH:mm' }}
                 <span *ngIf="req.rejectionReason"> | Reason: {{ req.rejectionReason }}</span>
               </div>
             </div>

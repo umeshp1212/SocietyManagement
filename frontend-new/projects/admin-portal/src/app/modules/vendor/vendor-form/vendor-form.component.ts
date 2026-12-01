@@ -8,7 +8,6 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { VendorService } from '@core/services/vendor.service';
@@ -22,7 +21,7 @@ import { BackButtonComponent } from '@shared/components/back-button';
   imports: [
     CommonModule, ReactiveFormsModule, RouterModule, MatFormFieldModule,
     MatInputModule, MatSelectModule, MatButtonModule, MatCardModule,
-    MatDatepickerModule, MatNativeDateModule, MatIconModule, MatSnackBarModule,
+    MatDatepickerModule, MatIconModule, MatSnackBarModule,
     SearchableSelectComponent, BackButtonComponent
   ],
   template: `

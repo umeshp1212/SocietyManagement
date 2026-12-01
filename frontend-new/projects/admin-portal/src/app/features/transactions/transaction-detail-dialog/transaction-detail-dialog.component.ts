@@ -319,7 +319,7 @@ export class TransactionDetailDialogComponent implements OnInit {
     if (!this.isPresent(value)) {
       return this.placeholder;
     }
-    return this.datePipe.transform(value, 'mediumDate') ?? this.placeholder;
+    return this.datePipe.transform(value, 'dd-MM-yyyy') ?? this.placeholder;
   }
 
   /** Render a date-time value, falling back to the placeholder when absent. */
@@ -327,7 +327,7 @@ export class TransactionDetailDialogComponent implements OnInit {
     if (!this.isPresent(value)) {
       return this.placeholder;
     }
-    return this.datePipe.transform(value, 'medium') ?? this.placeholder;
+    return this.datePipe.transform(value, 'dd-MM-yyyy HH:mm') ?? this.placeholder;
   }
 
   private isPresent(value: unknown): boolean {

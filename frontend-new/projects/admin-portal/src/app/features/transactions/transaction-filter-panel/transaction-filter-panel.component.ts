@@ -8,7 +8,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
 import { AuthService } from '@core/services/auth.service';
 import {
   PayerType,
@@ -44,7 +43,7 @@ import {
   imports: [
     CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule,
     MatSelectModule, MatButtonModule, MatCardModule, MatIconModule,
-    MatDatepickerModule, MatNativeDateModule,
+    MatDatepickerModule,
   ],
   template: `
     <mat-card class="filter-panel">

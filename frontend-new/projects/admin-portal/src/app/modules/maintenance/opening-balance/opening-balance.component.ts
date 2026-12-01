@@ -191,7 +191,7 @@ interface UnitOption {
             </ng-container>
             <ng-container matColumnDef="asOfDate">
               <th mat-header-cell *matHeaderCellDef>As of Date</th>
-              <td mat-cell *matCellDef="let b">{{ b.asOfDate }}</td>
+              <td mat-cell *matCellDef="let b">{{ b.asOfDate | date }}</td>
             </ng-container>
             <ng-container matColumnDef="remarks">
               <th mat-header-cell *matHeaderCellDef>Remarks</th>

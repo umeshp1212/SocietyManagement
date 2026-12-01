@@ -143,7 +143,7 @@ export interface PaymentDialogData {
           </div>
           <div class="info-row">
             <span class="label">Date</span>
-            <span class="value">{{ successData?.paymentDate }}</span>
+            <span class="value">{{ successData?.paymentDate | date }}</span>
           </div>
         </div>
         <button mat-raised-button color="primary" (click)="dialogRef.close('success')">
