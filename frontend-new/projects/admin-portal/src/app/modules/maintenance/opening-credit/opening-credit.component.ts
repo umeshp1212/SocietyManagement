@@ -11,6 +11,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { CancelOpeningCreditDialogComponent, CancelOpeningCreditDialogData } from './cancel-opening-credit-dialog.component';
 import { environment } from '@env/environment';
 import { AuthService } from '@core/services/auth.service';
 import { SearchableSelectComponent } from '@shared/components/searchable-select';
@@ -34,7 +36,7 @@ interface UnitOption {
   imports: [
     CommonModule, FormsModule, MatCardModule, MatTableModule, MatButtonModule,
     MatIconModule, MatFormFieldModule, MatInputModule, MatSnackBarModule,
-    MatChipsModule, MatTooltipModule, SearchableSelectComponent, BackButtonComponent
+    MatChipsModule, MatTooltipModule, MatDialogModule, SearchableSelectComponent, BackButtonComponent
   ],
   template: `
     <div class="container">
@@ -198,26 +200,26 @@ export class OpeningCreditComponent implements OnInit {
   }
 
   cancelCredit(c: any): void {
-    const reason = window.prompt(
-      `Cancel opening credit of Rs ${c.amount} for unit ${c.unitNumber}?\nEnter a reason:`);
-    if (reason === null) return;
-    if (!reason.trim()) {
-      this.snackBar.open('A reason is required to cancel', 'Close', { duration: 4000 });
-      return;
-    }
-    this.http.post<any>(`${this.apiUrl}/maintenance/advance-credit/${c.advanceCreditId}/cancel`,
-      { reason: reason.trim() }).subscribe({
-      next: (res) => {
-        if (res.success) {
-          this.snackBar.open(res.message || 'Opening credit cancelled', 'Close', { duration: 10000 });
-          this.refresh();
-        }
-      },
-      error: (err) => this.snackBar.open(err.error?.message || 'Failed to cancel opening credit', 'Close', { duration: 6000 })
+    this.dialog.open<CancelOpeningCreditDialogComponent, CancelOpeningCreditDialogData, string>(
+      CancelOpeningCreditDialogComponent,
+      { width: '480px', data: { amount: c.amount, unitNumber: c.unitNumber, appliedAmount: c.appliedAmount } }
+    ).afterClosed().subscribe(reason => {
+      if (!reason) return;
+      this.http.post<any>(`${this.apiUrl}/maintenance/advance-credit/${c.advanceCreditId}/cancel`,
+        { reason }).subscribe({
+        next: (res) => {
+          if (res.success) {
+            this.snackBar.open(res.message || 'Opening credit cancelled', 'Close', { duration: 10000 });
+            this.refresh();
+          }
+        },
+        error: (err) => this.snackBar.open(err.error?.message || 'Failed to cancel opening credit', 'Close', { duration: 6000 })
+      });
     });
   }
 
-  constructor(private http: HttpClient, private snackBar: MatSnackBar, private authService: AuthService) {}
+  constructor(private http: HttpClient, private snackBar: MatSnackBar, private authService: AuthService,
+              private dialog: MatDialog) {}
 
   canManage(): boolean {
     return this.authService.hasPermission('MAINTENANCE_OPENING_BALANCE')
