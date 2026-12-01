@@ -1182,6 +1182,14 @@ public class MaintenanceBillService {
                 .stream().map(this::mapToAdvanceCreditDTO).collect(Collectors.toList());
     }
 
+    /** All still-available advance credits across every unit (newest first). */
+    @Transactional(readOnly = true)
+    public List<AdvanceCreditDTO> getAllAvailableAdvanceCredits() {
+        return advanceCreditRepository
+                .findByStatusOrderByReceivedDateDescAdvanceCreditIdDesc(UnitAdvanceCredit.CreditStatus.AVAILABLE)
+                .stream().map(this::mapToAdvanceCreditDTO).collect(Collectors.toList());
+    }
+
     /** Total still-available advance credit for a unit. */
     public BigDecimal getAvailableAdvanceCredit(Long unitId) {
         BigDecimal available = advanceCreditRepository.getAvailableCreditByUnit(unitId);

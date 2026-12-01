@@ -102,12 +102,19 @@ interface UnitOption {
             <button mat-stroked-button color="primary" (click)="loadCredits()" [disabled]="!lookupUnitId">
               <mat-icon>search</mat-icon> Show Credits
             </button>
+            <button mat-button (click)="showAllAvailable()" *ngIf="lookupUnitId">
+              <mat-icon>list</mat-icon> Show All Available
+            </button>
             <span class="available" *ngIf="lookupUnitId && loaded">
               Available: <strong>{{ availableTotal | currency:'INR' }}</strong>
             </span>
           </div>
 
           <table mat-table [dataSource]="credits" class="mat-elevation-z0" *ngIf="credits.length > 0">
+            <ng-container matColumnDef="unitNumber">
+              <th mat-header-cell *matHeaderCellDef>Unit</th>
+              <td mat-cell *matCellDef="let c">{{ c.unitNumber }}</td>
+            </ng-container>
             <ng-container matColumnDef="receivedDate">
               <th mat-header-cell *matHeaderCellDef>Date</th>
               <td mat-cell *matCellDef="let c">{{ c.receivedDate }}</td>
@@ -146,7 +153,7 @@ interface UnitOption {
           </table>
 
           <div *ngIf="loaded && credits.length === 0" class="no-data">
-            No credits for this unit.
+            {{ lookupUnitId ? 'No credits for this unit.' : 'No available credits.' }}
           </div>
         </mat-card-content>
       </mat-card>
@@ -183,7 +190,7 @@ export class OpeningCreditComponent implements OnInit {
   credits: any[] = [];
   availableTotal = 0;
   loaded = false;
-  cols = ['receivedDate', 'amount', 'appliedAmount', 'balanceAmount', 'status', 'remarks', 'actions'];
+  cols = ['unitNumber', 'receivedDate', 'amount', 'appliedAmount', 'balanceAmount', 'status', 'remarks', 'actions'];
 
   canCancel(c: any): boolean {
     return this.canManage() && c.paymentMode === 'OPENING' && !c.sourcePaymentId
@@ -203,7 +210,7 @@ export class OpeningCreditComponent implements OnInit {
       next: (res) => {
         if (res.success) {
           this.snackBar.open(res.message || 'Opening credit cancelled', 'Close', { duration: 10000 });
-          this.loadCredits();
+          this.refresh();
         }
       },
       error: (err) => this.snackBar.open(err.error?.message || 'Failed to cancel opening credit', 'Close', { duration: 6000 })
@@ -221,6 +228,7 @@ export class OpeningCreditComponent implements OnInit {
     `${u.unitNumber}${u.primaryOwnerName ? ' - ' + u.primaryOwnerName : (u.allOwnerNames ? ' - ' + u.allOwnerNames : '')}`;
 
   ngOnInit(): void {
+    this.showAllAvailable();
     this.http.get<any>(`${this.apiUrl}/units?page=0&size=500`).subscribe(res => {
       if (res.success) this.units = res.data.content;
     });
@@ -252,6 +260,25 @@ export class OpeningCreditComponent implements OnInit {
         this.snackBar.open(err.error?.message || 'Failed to save opening credit', 'Close', { duration: 5000 });
       }
     });
+  }
+
+  /** Default view: every still-available credit across all units. */
+  showAllAvailable(): void {
+    this.lookupUnitId = null;
+    this.http.get<any>(`${this.apiUrl}/maintenance/advance-credit/available`).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.credits = res.data || [];
+          this.loaded = true;
+        }
+      },
+      error: (err) => this.snackBar.open(err.error?.message || 'Failed to load credits', 'Close', { duration: 4000 })
+    });
+  }
+
+  /** Re-fetch whichever view is currently showing. */
+  private refresh(): void {
+    if (this.lookupUnitId) this.loadCredits(); else this.showAllAvailable();
   }
 
   loadCredits(): void {

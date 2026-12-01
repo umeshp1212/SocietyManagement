@@ -168,6 +168,13 @@ public class MaintenanceController {
                 .body(bytes);
     }
 
+    /** All still-available advance credits across units. */
+    @GetMapping("/advance-credit/available")
+    public ResponseEntity<ApiResponse<List<com.society.module.maintenance.dto.AdvanceCreditDTO>>> getAllAvailableAdvanceCredits() {
+        return ResponseEntity.ok(ApiResponse.success("Available advance credits fetched",
+                billService.getAllAvailableAdvanceCredits()));
+    }
+
     /** Advance credit (prepaid/overpaid money) held for a unit. */
     @GetMapping("/advance-credit/unit/{unitId}")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getAdvanceCreditByUnit(@PathVariable Long unitId) {

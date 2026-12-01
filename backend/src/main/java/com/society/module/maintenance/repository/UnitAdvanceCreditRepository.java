@@ -15,6 +15,9 @@ public interface UnitAdvanceCreditRepository extends JpaRepository<UnitAdvanceCr
 
     List<UnitAdvanceCredit> findByUnit_UnitIdOrderByReceivedDateDescAdvanceCreditIdDesc(Long unitId);
 
+    /** All credits with the given status across units (newest first). */
+    List<UnitAdvanceCredit> findByStatusOrderByReceivedDateDescAdvanceCreditIdDesc(CreditStatus status);
+
     List<UnitAdvanceCredit> findByUnit_UnitIdAndStatusOrderByReceivedDateAscAdvanceCreditIdAsc(
             Long unitId, CreditStatus status);
 
