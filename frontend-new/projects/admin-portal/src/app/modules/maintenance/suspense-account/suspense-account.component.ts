@@ -152,11 +152,11 @@ interface UnitOption {
       <div class="search-bar">
         <mat-form-field appearance="outline">
           <mat-label>Search</mat-label>
-          <input matInput [(ngModel)]="searchTerm" (keyup.enter)="loadEntries()" placeholder="Ref no, description">
+          <input matInput [(ngModel)]="searchTerm" (keyup.enter)="currentPage = 0; loadEntries()" placeholder="Ref no, description">
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Status</mat-label>
-          <mat-select [(ngModel)]="statusFilter" (selectionChange)="loadEntries()">
+          <mat-select [(ngModel)]="statusFilter" (selectionChange)="currentPage = 0; loadEntries()">
             <mat-option value="">All</mat-option>
             <mat-option value="UNASSIGNED">Unassigned</mat-option>
             <mat-option value="ASSIGNED">Assigned</mat-option>
@@ -226,7 +226,7 @@ interface UnitOption {
             <p>No suspense entries found</p>
           </div>
 
-          <mat-paginator [length]="totalElements" [pageSize]="pageSize"
+          <mat-paginator [length]="totalElements" [pageIndex]="currentPage" [pageSize]="pageSize"
                          [pageSizeOptions]="[10, 20, 50]" (page)="onPageChange($event)">
           </mat-paginator>
         </mat-card-content>

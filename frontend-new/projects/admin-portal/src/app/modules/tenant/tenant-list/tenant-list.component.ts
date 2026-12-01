@@ -36,11 +36,11 @@ import { Tenant } from '@core/models/tenant.model';
       <div class="search-bar">
         <mat-form-field appearance="outline">
           <mat-label>Search</mat-label>
-          <input matInput [(ngModel)]="searchTerm" (keyup.enter)="loadTenants()" placeholder="Name, Phone">
+          <input matInput [(ngModel)]="searchTerm" (keyup.enter)="currentPage = 0; loadTenants()" placeholder="Name, Phone">
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Status</mat-label>
-          <mat-select [(ngModel)]="statusFilter" (selectionChange)="loadTenants()">
+          <mat-select [(ngModel)]="statusFilter" (selectionChange)="currentPage = 0; loadTenants()">
             <mat-option value="">All</mat-option>
             <mat-option value="ACTIVE">Active</mat-option>
             <mat-option value="NOTICE_PERIOD">Notice Period</mat-option>
@@ -62,7 +62,7 @@ import { Tenant } from '@core/models/tenant.model';
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
       </table>
-      <mat-paginator [length]="totalElements" [pageSize]="pageSize" [pageSizeOptions]="[10,20,50]" (page)="onPageChange($event)"></mat-paginator>
+      <mat-paginator [length]="totalElements" [pageIndex]="currentPage" [pageSize]="pageSize" [pageSizeOptions]="[10,20,50]" (page)="onPageChange($event)"></mat-paginator>
     </div>
   `
 })

@@ -706,9 +706,15 @@ public class MaintenanceBillService {
 
     // ======================== BILL QUERIES ========================
 
-    public PagedResponse<BillDTO> getBillsByMonth(int month, int year, int page, int size) {
+    public PagedResponse<BillDTO> getBillsByMonth(int month, int year, int page, int size, String search) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("unit.unitId").ascending());
-        Page<MaintenanceBill> billPage = billRepository.findByBillMonthAndBillYear(month, year, pageable);
+        Page<MaintenanceBill> billPage;
+        if (search != null && !search.isBlank()) {
+            String term = "%" + search.trim().toLowerCase() + "%";
+            billPage = billRepository.searchByMonthAndYear(month, year, term, pageable);
+        } else {
+            billPage = billRepository.findByBillMonthAndBillYear(month, year, pageable);
+        }
 
         List<BillDTO> bills = billPage.getContent().stream()
                 .map(this::mapToBillDTO)

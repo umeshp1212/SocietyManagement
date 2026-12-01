@@ -27,6 +27,7 @@ public interface OwnerRepository extends JpaRepository<Owner, Long> {
     @Query("SELECT DISTINCT o FROM Owner o JOIN UnitOwner uo ON uo.owner.ownerId = o.ownerId WHERE o.status = :status AND " +
            "(LOWER(o.fullName) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
            "o.contactNumber LIKE CONCAT('%', :search, '%') OR " +
+           "LOWER(uo.unit.unitNumber) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
            "LOWER(o.email) LIKE LOWER(CONCAT('%', :search, '%')))")
     Page<Owner> searchOwnersWithUnits(@Param("status") OwnerStatus status,
                                       @Param("search") String search,
@@ -35,6 +36,7 @@ public interface OwnerRepository extends JpaRepository<Owner, Long> {
     @Query("SELECT DISTINCT o FROM Owner o JOIN UnitOwner uo ON uo.owner.ownerId = o.ownerId WHERE " +
            "LOWER(o.fullName) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
            "o.contactNumber LIKE CONCAT('%', :search, '%') OR " +
+           "LOWER(uo.unit.unitNumber) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
            "LOWER(o.email) LIKE LOWER(CONCAT('%', :search, '%'))")
     Page<Owner> searchAllOwnersWithUnits(@Param("search") String search, Pageable pageable);
 

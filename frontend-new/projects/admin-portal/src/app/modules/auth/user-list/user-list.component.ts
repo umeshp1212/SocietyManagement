@@ -40,7 +40,7 @@ import { environment } from '@env/environment';
       <div class="search-bar">
         <mat-form-field appearance="outline">
           <mat-label>Search</mat-label>
-          <input matInput [(ngModel)]="searchTerm" (keyup.enter)="loadUsers()"
+          <input matInput [(ngModel)]="searchTerm" (keyup.enter)="currentPage = 0; loadUsers()"
                  placeholder="Name, Username, Email, Phone">
           <mat-icon matSuffix>search</mat-icon>
         </mat-form-field>
@@ -98,7 +98,7 @@ import { environment } from '@env/environment';
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
       </table>
 
-      <mat-paginator [length]="totalElements" [pageSize]="pageSize"
+      <mat-paginator [length]="totalElements" [pageIndex]="currentPage" [pageSize]="pageSize"
         [pageSizeOptions]="[10, 20, 50]" (page)="onPageChange($event)">
       </mat-paginator>
     </div>

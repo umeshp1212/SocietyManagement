@@ -55,8 +55,8 @@ import { Owner } from '@core/models/owner.model';
       <div class="search-bar">
         <mat-form-field appearance="outline">
           <mat-label>Search</mat-label>
-          <input matInput [(ngModel)]="searchTerm" (keyup.enter)="loadOwners()"
-                 placeholder="Name, Phone, Email">
+          <input matInput [(ngModel)]="searchTerm" (keyup.enter)="currentPage = 0; loadOwners()"
+                 placeholder="Name, Phone, Email, Unit No">
           <mat-icon matSuffix>search</mat-icon>
         </mat-form-field>
       </div>
@@ -109,7 +109,7 @@ import { Owner } from '@core/models/owner.model';
       </table>
 
       <mat-paginator
-        [length]="totalElements"
+        [length]="totalElements" [pageIndex]="currentPage"
         [pageSize]="pageSize"
         [pageSizeOptions]="[10, 20, 50]"
         (page)="onPageChange($event)">

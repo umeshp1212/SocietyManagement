@@ -120,11 +120,11 @@ import { environment } from '@env/environment';
       <div class="search-bar">
         <mat-form-field appearance="outline">
           <mat-label>Search</mat-label>
-          <input matInput [(ngModel)]="searchTerm" (keyup.enter)="loadVouchers()" placeholder="Voucher No, Description">
+          <input matInput [(ngModel)]="searchTerm" (keyup.enter)="currentPage = 0; loadVouchers()" placeholder="Voucher No, Description">
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Type</mat-label>
-          <mat-select [(ngModel)]="typeFilter" (selectionChange)="loadVouchers()">
+          <mat-select [(ngModel)]="typeFilter" (selectionChange)="currentPage = 0; loadVouchers()">
             <mat-option value="">All</mat-option>
             <mat-option value="PAYMENT">Payment</mat-option>
             <mat-option value="RECEIPT">Receipt</mat-option>
@@ -134,7 +134,7 @@ import { environment } from '@env/environment';
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Status</mat-label>
-          <mat-select [(ngModel)]="statusFilter" (selectionChange)="loadVouchers()">
+          <mat-select [(ngModel)]="statusFilter" (selectionChange)="currentPage = 0; loadVouchers()">
             <mat-option value="">All</mat-option>
             <mat-option value="DRAFT">Draft</mat-option>
             <mat-option value="PENDING_APPROVAL">Pending Approval</mat-option>
@@ -159,7 +159,7 @@ import { environment } from '@env/environment';
         <tr mat-header-row *matHeaderRowDef="isMobile ? mobileColumns : displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: isMobile ? mobileColumns : displayedColumns;"></tr>
       </table>
-      <mat-paginator [length]="totalElements" [pageSize]="pageSize" [pageSizeOptions]="[10,20,50]" (page)="onPageChange($event)"></mat-paginator>
+      <mat-paginator [length]="totalElements" [pageIndex]="currentPage" [pageSize]="pageSize" [pageSizeOptions]="[10,20,50]" (page)="onPageChange($event)"></mat-paginator>
     </div>
   `,
   styles: [`

@@ -38,11 +38,11 @@ import { Vendor } from '@core/models/vendor.model';
       <div class="search-bar">
         <mat-form-field appearance="outline">
           <mat-label>Search</mat-label>
-          <input matInput [(ngModel)]="searchTerm" (keyup.enter)="loadVendors()" placeholder="Name, Contact">
+          <input matInput [(ngModel)]="searchTerm" (keyup.enter)="currentPage = 0; loadVendors()" placeholder="Name, Contact">
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Status</mat-label>
-          <mat-select [(ngModel)]="statusFilter" (selectionChange)="loadVendors()">
+          <mat-select [(ngModel)]="statusFilter" (selectionChange)="currentPage = 0; loadVendors()">
             <mat-option value="">All</mat-option>
             <mat-option value="ACTIVE">Active</mat-option>
             <mat-option value="INACTIVE">Inactive</mat-option>
@@ -65,7 +65,7 @@ import { Vendor } from '@core/models/vendor.model';
         <tr mat-header-row *matHeaderRowDef="isMobile ? mobileColumns : displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: isMobile ? mobileColumns : displayedColumns;"></tr>
       </table>
-      <mat-paginator [length]="totalElements" [pageSize]="pageSize" [pageSizeOptions]="[10,20,50]" (page)="onPageChange($event)"></mat-paginator>
+      <mat-paginator [length]="totalElements" [pageIndex]="currentPage" [pageSize]="pageSize" [pageSizeOptions]="[10,20,50]" (page)="onPageChange($event)"></mat-paginator>
     </div>
   `
 })

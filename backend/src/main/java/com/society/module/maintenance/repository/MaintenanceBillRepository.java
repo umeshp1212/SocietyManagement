@@ -21,6 +21,13 @@ public interface MaintenanceBillRepository extends JpaRepository<MaintenanceBill
 
     Page<MaintenanceBill> findByBillMonthAndBillYear(Integer month, Integer year, Pageable pageable);
 
+    /** Month's bills whose unit number or any owner's name contains the (lower-cased, %-wrapped) term. */
+    @Query("SELECT b FROM MaintenanceBill b WHERE b.billMonth = :month AND b.billYear = :year AND (" +
+           "LOWER(b.unit.unitNumber) LIKE :search OR EXISTS (SELECT 1 FROM UnitOwner uo WHERE uo.unit = b.unit " +
+           "AND LOWER(uo.owner.fullName) LIKE :search))")
+    Page<MaintenanceBill> searchByMonthAndYear(@Param("month") Integer month, @Param("year") Integer year,
+                                               @Param("search") String search, Pageable pageable);
+
     List<MaintenanceBill> findByUnit_UnitIdOrderByBillYearDescBillMonthDesc(Long unitId);
 
     Page<MaintenanceBill> findByStatus(BillStatus status, Pageable pageable);

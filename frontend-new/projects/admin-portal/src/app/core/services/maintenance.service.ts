@@ -86,12 +86,13 @@ export class MaintenanceService {
     return this.http.post<ApiResponse<any>>(`${this.apiUrl}/bills/generate`, body);
   }
 
-  getBillsByMonth(month: number, year: number, page = 0, size = 20): Observable<ApiResponse<PagedResponse<any>>> {
-    const params = new HttpParams()
+  getBillsByMonth(month: number, year: number, page = 0, size = 20, search = ''): Observable<ApiResponse<PagedResponse<any>>> {
+    let params = new HttpParams()
       .set('month', month)
       .set('year', year)
       .set('page', page)
       .set('size', size);
+    if (search.trim()) params = params.set('search', search.trim());
     return this.http.get<ApiResponse<PagedResponse<any>>>(`${this.apiUrl}/bills`, { params });
   }
 

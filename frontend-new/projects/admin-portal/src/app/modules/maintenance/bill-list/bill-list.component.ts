@@ -1,3 +1,4 @@
+import { Subject, debounceTime } from 'rxjs';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -70,7 +71,7 @@ import { AuthService } from '@core/services/auth.service';
         <mat-form-field appearance="outline" class="search-field">
           <mat-label>Search by unit no or owner</mat-label>
           <mat-icon matPrefix>search</mat-icon>
-          <input matInput [(ngModel)]="searchTerm" (input)="applySearch()"
+          <input matInput [(ngModel)]="searchTerm" (input)="onSearchInput()"
                  placeholder="e.g. 105 or Umesh or Patil" autocomplete="off">
           <button mat-icon-button matSuffix *ngIf="searchTerm" (click)="clearSearch()" matTooltip="Clear">
             <mat-icon>close</mat-icon>
@@ -169,10 +170,10 @@ import { AuthService } from '@core/services/auth.service';
       </table>
       <div class="no-results" *ngIf="bills.length === 0">
         <mat-icon>search_off</mat-icon>
-        <span *ngIf="searchTerm">No bills match "{{ searchTerm }}" on this page.</span>
+        <span *ngIf="searchTerm">No bills match "{{ searchTerm }}" for this month.</span>
         <span *ngIf="!searchTerm">No bills found for the selected period.</span>
       </div>
-      <mat-paginator *ngIf="!searchTerm" [length]="totalElements" [pageSize]="pageSize" [pageSizeOptions]="[10,20,50]"
+      <mat-paginator [length]="totalElements" [pageIndex]="currentPage" [pageSize]="pageSize" [pageSizeOptions]="[10,20,50]"
         (page)="onPageChange($event)"></mat-paginator>
     </div>
   `,
@@ -198,7 +199,6 @@ import { AuthService } from '@core/services/auth.service';
 })
 export class BillListComponent implements OnInit {
   bills: any[] = [];
-  allBills: any[] = [];
   searchTerm = '';
   summary: any = null;
   displayedColumns = ['unitNumber', 'ownerName', 'amount', 'arrears', 'totalAmount', 'paidAmount', 'balance', 'status', 'dueDate', 'actions'];
@@ -217,43 +217,41 @@ export class BillListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.searchInput$.pipe(debounceTime(300)).subscribe(() => {
+      this.currentPage = 0;
+      this.loadBills();
+    });
     this.loadData();
   }
 
+  private searchInput$ = new Subject<void>();
+
   loadData(): void {
+    this.currentPage = 0;
     this.loadBills();
     this.loadSummary();
   }
 
   loadBills(): void {
-    this.maintenanceService.getBillsByMonth(this.selectedMonth, this.selectedYear, this.currentPage, this.pageSize)
+    this.maintenanceService.getBillsByMonth(this.selectedMonth, this.selectedYear, this.currentPage, this.pageSize, this.searchTerm)
       .subscribe(res => {
         if (res.success) {
-          this.allBills = res.data.content;
+          this.bills = res.data.content;
           this.totalElements = res.data.totalElements;
-          this.applySearch();
         }
       });
   }
 
-  applySearch(): void {
-    const term = this.searchTerm.trim().toLowerCase();
-    if (!term) {
-      this.bills = this.allBills;
-      return;
-    }
-    this.bills = this.allBills.filter(bill => {
-      const unit = (bill.unitNumber ?? '').toString().toLowerCase();
-      const owner = (bill.ownerName ?? '').toString().toLowerCase();
-      return unit.includes(term) || owner.includes(term);
-    });
+  /** Search runs on the server across ALL bills of the month, not just the loaded page. */
+  onSearchInput(): void {
+    this.searchInput$.next();
   }
 
   clearSearch(): void {
     this.searchTerm = '';
-    this.applySearch();
+    this.currentPage = 0;
+    this.loadBills();
   }
-
   loadSummary(): void {
     this.maintenanceService.getCollectionSummary(this.selectedMonth, this.selectedYear)
       .subscribe(res => {

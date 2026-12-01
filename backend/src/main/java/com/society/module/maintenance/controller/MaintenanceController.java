@@ -52,8 +52,9 @@ public class MaintenanceController {
             @RequestParam int month,
             @RequestParam int year,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        PagedResponse<BillDTO> bills = billService.getBillsByMonth(month, year, page, size);
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String search) {
+        PagedResponse<BillDTO> bills = billService.getBillsByMonth(month, year, page, size, search);
         return ResponseEntity.ok(ApiResponse.success("Bills fetched", bills));
     }
 
