@@ -1224,6 +1224,41 @@ public class MaintenanceBillService {
         return mapToAdvanceCreditDTO(credit);
     }
 
+    /**
+     * Cancel (void) an OPENING advance credit that was entered by mistake. Only manually seeded
+     * opening credits can be cancelled here (credits from in-system payments are voided by
+     * reversing the payment). Refused if any part has already been applied to a bill; in that
+     * case regenerate the bill first, which returns the credit to AVAILABLE.
+     */
+    @Transactional
+    public AdvanceCreditDTO cancelOpeningAdvanceCredit(Long creditId, String reason, String cancelledBy) {
+        if (reason == null || reason.isBlank()) {
+            throw new BusinessException("A reason is required to cancel an opening credit");
+        }
+        UnitAdvanceCredit credit = advanceCreditRepository.findById(creditId)
+                .orElseThrow(() -> new ResourceNotFoundException("AdvanceCredit", "advanceCreditId", creditId));
+        if (!"OPENING".equals(credit.getPaymentMode()) || credit.getSourcePaymentId() != null) {
+            throw new BusinessException("Only opening credits can be cancelled here. "
+                    + "Credits from payments are voided by reversing the payment.");
+        }
+        if (credit.getStatus() == UnitAdvanceCredit.CreditStatus.REVERSED) {
+            throw new BusinessException("This opening credit is already cancelled");
+        }
+        BigDecimal applied = credit.getAppliedAmount() != null ? credit.getAppliedAmount() : BigDecimal.ZERO;
+        if (applied.compareTo(BigDecimal.ZERO) > 0) {
+            throw new BusinessException("Rs " + applied + " of this credit has already been applied to a bill. "
+                    + "Regenerate that bill first (this returns the credit), then cancel it.");
+        }
+        credit.setStatus(UnitAdvanceCredit.CreditStatus.REVERSED);
+        credit.setBalanceAmount(BigDecimal.ZERO);
+        credit.setRemarks((credit.getRemarks() != null ? credit.getRemarks() + " " : "")
+                + "[Cancelled by " + cancelledBy + ": " + reason.trim() + "]");
+        credit = advanceCreditRepository.save(credit);
+        log.info("Opening advance credit {} (unit {}) cancelled by {}: {}", creditId,
+                credit.getUnit() != null ? credit.getUnit().getUnitNumber() : null, cancelledBy, reason);
+        return mapToAdvanceCreditDTO(credit);
+    }
+
     private AdvanceCreditDTO mapToAdvanceCreditDTO(UnitAdvanceCredit c) {
         return AdvanceCreditDTO.builder()
                 .advanceCreditId(c.getAdvanceCreditId())

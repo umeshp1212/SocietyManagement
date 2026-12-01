@@ -132,6 +132,15 @@ interface UnitOption {
               <th mat-header-cell *matHeaderCellDef>Remarks</th>
               <td mat-cell *matCellDef="let c">{{ c.remarks }}</td>
             </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let c">
+                <button mat-stroked-button color="warn" *ngIf="canCancel(c)" (click)="cancelCredit(c)"
+                        matTooltip="Cancel this opening credit entered by mistake">
+                  <mat-icon>cancel</mat-icon> Cancel
+                </button>
+              </td>
+            </ng-container>
             <tr mat-header-row *matHeaderRowDef="cols"></tr>
             <tr mat-row *matRowDef="let row; columns: cols;"></tr>
           </table>
@@ -174,7 +183,32 @@ export class OpeningCreditComponent implements OnInit {
   credits: any[] = [];
   availableTotal = 0;
   loaded = false;
-  cols = ['receivedDate', 'amount', 'appliedAmount', 'balanceAmount', 'status', 'remarks'];
+  cols = ['receivedDate', 'amount', 'appliedAmount', 'balanceAmount', 'status', 'remarks', 'actions'];
+
+  canCancel(c: any): boolean {
+    return this.canManage() && c.paymentMode === 'OPENING' && !c.sourcePaymentId
+        && c.status !== 'REVERSED';
+  }
+
+  cancelCredit(c: any): void {
+    const reason = window.prompt(
+      `Cancel opening credit of Rs ${c.amount} for unit ${c.unitNumber}?\nEnter a reason:`);
+    if (reason === null) return;
+    if (!reason.trim()) {
+      this.snackBar.open('A reason is required to cancel', 'Close', { duration: 4000 });
+      return;
+    }
+    this.http.post<any>(`${this.apiUrl}/maintenance/advance-credit/${c.advanceCreditId}/cancel`,
+      { reason: reason.trim() }).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.snackBar.open('Opening credit cancelled', 'Close', { duration: 3000 });
+          this.loadCredits();
+        }
+      },
+      error: (err) => this.snackBar.open(err.error?.message || 'Failed to cancel opening credit', 'Close', { duration: 6000 })
+    });
+  }
 
   constructor(private http: HttpClient, private snackBar: MatSnackBar, private authService: AuthService) {}
 

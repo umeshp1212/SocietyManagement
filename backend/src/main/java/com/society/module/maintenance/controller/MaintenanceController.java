@@ -200,6 +200,18 @@ public class MaintenanceController {
         return ResponseEntity.ok(ApiResponse.success("Opening advance credit saved", result));
     }
 
+    /** Cancel an opening credit entered by mistake (mandatory reason). */
+    @PostMapping("/advance-credit/{creditId}/cancel")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('SUPER_ADMIN') or hasAuthority('MAINTENANCE_OPENING_BALANCE')")
+    public ResponseEntity<ApiResponse<com.society.module.maintenance.dto.AdvanceCreditDTO>> cancelOpeningCredit(
+            @PathVariable Long creditId,
+            @RequestBody Map<String, Object> body,
+            org.springframework.security.core.Authentication authentication) {
+        String reason = body.get("reason") != null ? body.get("reason").toString() : null;
+        return ResponseEntity.ok(ApiResponse.success("Opening credit cancelled",
+                billService.cancelOpeningAdvanceCredit(creditId, reason, authentication.getName())));
+    }
+
     /**
      * Reverse (void) a recorded payment. Admin-only, mandatory reason, fully audited.
      */
