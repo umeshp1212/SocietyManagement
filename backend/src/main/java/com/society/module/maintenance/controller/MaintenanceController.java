@@ -208,8 +208,14 @@ public class MaintenanceController {
             @RequestBody Map<String, Object> body,
             org.springframework.security.core.Authentication authentication) {
         String reason = body.get("reason") != null ? body.get("reason").toString() : null;
-        return ResponseEntity.ok(ApiResponse.success("Opening credit cancelled",
-                billService.cancelOpeningAdvanceCredit(creditId, reason, authentication.getName())));
+        com.society.module.maintenance.dto.AdvanceCreditDTO dto =
+                billService.cancelOpeningAdvanceCredit(creditId, reason, authentication.getName());
+        String msg = "Opening credit cancelled";
+        if (dto.getAppliedAmount() != null && dto.getAppliedAmount().compareTo(BigDecimal.ZERO) > 0) {
+            msg += ". Rs " + dto.getAppliedAmount() + " was already applied to a generated bill: "
+                    + "regenerate that unit's bill (Generate Bills > Regenerate) to remove it.";
+        }
+        return ResponseEntity.ok(ApiResponse.success(msg, dto));
     }
 
     /**

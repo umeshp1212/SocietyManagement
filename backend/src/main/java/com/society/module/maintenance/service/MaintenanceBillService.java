@@ -1227,8 +1227,8 @@ public class MaintenanceBillService {
     /**
      * Cancel (void) an OPENING advance credit that was entered by mistake. Only manually seeded
      * opening credits can be cancelled here (credits from in-system payments are voided by
-     * reversing the payment). Refused if any part has already been applied to a bill; in that
-     * case regenerate the bill first, which returns the credit to AVAILABLE.
+     * reversing the payment). If part was already applied to a bill, that bill must then be
+     * regenerated (Generate Bills > Regenerate, for that unit/month) to drop the credit.
      */
     @Transactional
     public AdvanceCreditDTO cancelOpeningAdvanceCredit(Long creditId, String reason, String cancelledBy) {
@@ -1244,11 +1244,9 @@ public class MaintenanceBillService {
         if (credit.getStatus() == UnitAdvanceCredit.CreditStatus.REVERSED) {
             throw new BusinessException("This opening credit is already cancelled");
         }
-        BigDecimal applied = credit.getAppliedAmount() != null ? credit.getAppliedAmount() : BigDecimal.ZERO;
-        if (applied.compareTo(BigDecimal.ZERO) > 0) {
-            throw new BusinessException("Rs " + applied + " of this credit has already been applied to a bill. "
-                    + "Regenerate that bill first (this returns the credit), then cancel it.");
-        }
+        // If part was already applied to a bill, the credit is still voided (appliedAmount is kept
+        // as history). refundAdvanceCredit skips REVERSED credits, so regenerating that bill
+        // afterwards drops the credit instead of re-applying it.
         credit.setStatus(UnitAdvanceCredit.CreditStatus.REVERSED);
         credit.setBalanceAmount(BigDecimal.ZERO);
         credit.setRemarks((credit.getRemarks() != null ? credit.getRemarks() + " " : "")

@@ -202,7 +202,7 @@ export class OpeningCreditComponent implements OnInit {
       { reason: reason.trim() }).subscribe({
       next: (res) => {
         if (res.success) {
-          this.snackBar.open('Opening credit cancelled', 'Close', { duration: 3000 });
+          this.snackBar.open(res.message || 'Opening credit cancelled', 'Close', { duration: 10000 });
           this.loadCredits();
         }
       },
