@@ -111,8 +111,9 @@ function financialYearStart(d: Date): Date {
       <mat-card *ngIf="summary && !summary.openingBalanceSet" class="form-card" id="opening-card">
         <mat-card-header><mat-card-title>Set Opening Cash Balance</mat-card-title></mat-card-header>
         <mat-card-content>
-          <p>Enter the cash currently in hand (enter 0 if there is none). This is done only once, as the starting
-            point of the cash book.</p>
+          <p>This is done only once, as the starting point of the cash book. To enter old withdrawals and expenses,
+            set the date to the start of the financial year (01-04) and enter the cash that was in hand on that
+            day (enter 0 if there was none). All later entries can then be back-dated from that date.</p>
           <div class="form-row" *ngIf="canCreate(); else noOpeningPermission">
             <mat-form-field appearance="outline">
               <mat-label>As on date</mat-label>
@@ -682,7 +683,15 @@ export class CashBookComponent implements OnInit {
   loadAll(): void {
     this.loadError = '';
     this.http.get<any>(`${this.apiUrl}/cash-book/summary`, { params: this.periodParams() }).subscribe({
-      next: res => { if (res.success) this.summary = res.data; },
+      next: res => {
+        if (!res.success) return;
+        this.summary = res.data;
+        // Opening balance is normally the cash in hand at the start of the financial year,
+        // so old entries from April onwards can be back-dated after it.
+        if (!this.summary.openingBalanceSet && !this.showEntryForm) {
+          this.entryForm.entryDate = toIsoDate(financialYearStart(new Date()));
+        }
+      },
       error: err => {
         this.loadError = err.status === 404 ? 'Cash book API not found (backend not updated)'
           : err.status === 403 ? 'Access denied (CASH_BOOK_VIEW permission missing)'
