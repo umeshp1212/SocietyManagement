@@ -72,19 +72,19 @@ function financialYearStart(d: Date): Date {
         <h2>Cash Book</h2>
         <div class="header-actions">
           <button mat-raised-button color="primary" (click)="openForm('BANK_WITHDRAWAL')"
-                  *ngIf="canCreate() && summary?.openingBalanceSet">
+                  *ngIf="canCreate()">
             <mat-icon>account_balance</mat-icon> Withdraw from Bank
           </button>
           <button mat-raised-button color="accent" (click)="openForm('EXPENSE')"
-                  *ngIf="canCreate() && summary?.openingBalanceSet">
+                  *ngIf="canCreate()">
             <mat-icon>shopping_cart</mat-icon> Record Expense
           </button>
           <button mat-stroked-button (click)="openForm('BANK_DEPOSIT')"
-                  *ngIf="canCreate() && summary?.openingBalanceSet">
+                  *ngIf="canCreate()">
             <mat-icon>savings</mat-icon> Deposit to Bank
           </button>
           <button mat-stroked-button (click)="openReconForm()"
-                  *ngIf="canReconcile() && summary?.openingBalanceSet">
+                  *ngIf="canReconcile()">
             <mat-icon>fact_check</mat-icon> Verify Cash
           </button>
           <button mat-stroked-button (click)="exportExcel()" *ngIf="canExport()" [disabled]="exporting">
@@ -97,8 +97,18 @@ function financialYearStart(d: Date): Date {
         Count the physical cash regularly with "Verify Cash" so the book always tallies.
       </p>
 
+      <!-- Backend not reachable / not updated -->
+      <mat-card *ngIf="loadError" class="form-card warn-card">
+        <mat-card-content>
+          <p><strong>Could not load the cash book:</strong> {{ loadError }}</p>
+          <p class="text-muted">If this says "not found" or "access denied", restart the backend with the latest
+            code, then log out and log in again.</p>
+          <button mat-stroked-button (click)="loadAll()"><mat-icon>refresh</mat-icon> Retry</button>
+        </mat-card-content>
+      </mat-card>
+
       <!-- Opening balance needed -->
-      <mat-card *ngIf="summary && !summary.openingBalanceSet" class="form-card">
+      <mat-card *ngIf="summary && !summary.openingBalanceSet" class="form-card" id="opening-card">
         <mat-card-header><mat-card-title>Set Opening Cash Balance</mat-card-title></mat-card-header>
         <mat-card-content>
           <p>Enter the cash currently in hand (enter 0 if there is none). This is done only once, as the starting
@@ -187,7 +197,7 @@ function financialYearStart(d: Date): Date {
       </div>
 
       <!-- Entry form (withdraw / expense / deposit / edit) -->
-      <mat-card *ngIf="showEntryForm && summary?.openingBalanceSet" class="form-card">
+      <mat-card *ngIf="showEntryForm && summary?.openingBalanceSet" class="form-card" id="entry-form">
         <mat-card-header>
           <mat-card-title>{{ formTitle() }}</mat-card-title>
         </mat-card-header>
@@ -625,6 +635,7 @@ export class CashBookComponent implements OnInit {
   cancelReason = '';
   saving = false;
   exporting = false;
+  loadError = '';
 
   entryForm = this.blankEntryForm();
   reconForm = { reconDate: this.today, physicalCash: null as number | null, remarks: '', postAdjustment: true };
@@ -669,9 +680,15 @@ export class CashBookComponent implements OnInit {
 
   // ===== LOAD =====
   loadAll(): void {
+    this.loadError = '';
     this.http.get<any>(`${this.apiUrl}/cash-book/summary`, { params: this.periodParams() }).subscribe({
       next: res => { if (res.success) this.summary = res.data; },
-      error: err => this.fail(err, 'Failed to load cash book summary')
+      error: err => {
+        this.loadError = err.status === 404 ? 'Cash book API not found (backend not updated)'
+          : err.status === 403 ? 'Access denied (CASH_BOOK_VIEW permission missing)'
+          : err.status === 0 ? 'Backend is not reachable'
+          : (err.error?.message || `Error ${err.status}`);
+      }
     });
     this.http.get<any>(`${this.apiUrl}/cash-book/ledger`, { params: this.periodParams() }).subscribe({
       next: res => { if (res.success) this.ledger = res.data; },
@@ -723,12 +740,23 @@ export class CashBookComponent implements OnInit {
   }
 
   openForm(mode: EntryMode): void {
+    if (!this.summary) {
+      this.snackBar.open(this.loadError || 'Cash book is still loading, try again', 'Close', { duration: 5000 });
+      return;
+    }
+    if (!this.summary.openingBalanceSet) {
+      this.snackBar.open('First set the opening cash balance (enter 0 if there is no cash), then withdraw',
+        'Close', { duration: 6000 });
+      document.getElementById('opening-card')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
     this.entryMode = mode;
     this.editingEntry = null;
     this.entryForm = this.blankEntryForm();
     this.showEntryForm = true;
     this.showReconForm = false;
     this.cancelTarget = null;
+    setTimeout(() => document.getElementById('entry-form')?.scrollIntoView({ behavior: 'smooth' }));
   }
 
   openEdit(e: CashBookEntry): void {
@@ -846,6 +874,10 @@ export class CashBookComponent implements OnInit {
 
   // ===== CASH VERIFICATION =====
   openReconForm(): void {
+    if (!this.summary?.openingBalanceSet) {
+      this.snackBar.open('First set the opening cash balance', 'Close', { duration: 5000 });
+      return;
+    }
     this.reconForm = { reconDate: this.today, physicalCash: null, remarks: '', postAdjustment: true };
     this.showReconForm = true;
     this.showEntryForm = false;
