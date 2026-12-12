@@ -110,5 +110,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./features/transactions/transaction-list/transaction-list.component')
       .then(m => m.TransactionListComponent)
+  },
+  {
+    path: 'cash-book',
+    canActivate: [permissionGuard(['CASH_BOOK_VIEW'])],
+    loadComponent: () => import('./modules/cash-book/cash-book.component')
+      .then(m => m.CashBookComponent)
   }
 ];

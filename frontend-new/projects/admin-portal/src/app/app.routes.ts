@@ -127,6 +127,12 @@ export const routes: Routes = [
       .then(m => m.TransactionListComponent)
   },
   {
+    path: 'cash-book',
+    canActivate: [permissionGuard(['CASH_BOOK_VIEW'])],
+    loadComponent: () => import('./modules/cash-book/cash-book.component')
+      .then(m => m.CashBookComponent)
+  },
+  {
     path: 'visitor-log',
     canActivate: [permissionGuard(['VISITOR_VIEW'])],
     loadComponent: () => import('./modules/visitor/visitor-log.component')

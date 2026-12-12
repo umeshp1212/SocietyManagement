@@ -84,6 +84,12 @@ import { AuthService, LoginResponse } from '../services/auth.service';
             <mat-icon matListItemIcon>swap_horiz</mat-icon>
             <span matListItemTitle>Transactions</span>
           </a>
+          <a mat-list-item routerLink="/cash-book" routerLinkActive="active"
+             *ngIf="hasPermission('CASH_BOOK_VIEW')"
+             (click)="closeSidenavOnMobile()">
+            <mat-icon matListItemIcon>account_balance_wallet</mat-icon>
+            <span matListItemTitle>Cash Book</span>
+          </a>
 
           <mat-divider *ngIf="hasAnyPermission(['USER_VIEW', 'USER_ASSIGN_ROLES', 'MEMBER_REQUEST_VIEW'])"></mat-divider>
 

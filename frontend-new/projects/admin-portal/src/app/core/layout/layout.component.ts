@@ -85,6 +85,13 @@ import { AuthService, LoginResponse } from '../services/auth.service';
             <span matListItemTitle>Transactions</span>
           </a>
 
+          <a mat-list-item routerLink="/cash-book" routerLinkActive="active"
+             *ngIf="hasPermission('CASH_BOOK_VIEW')"
+             (click)="closeSidenavOnMobile()">
+            <mat-icon matListItemIcon>account_balance_wallet</mat-icon>
+            <span matListItemTitle>Cash Book</span>
+          </a>
+
           <a mat-list-item routerLink="/visitor-log" routerLinkActive="active"
              *ngIf="hasPermission('VISITOR_VIEW')"
              (click)="closeSidenavOnMobile()">

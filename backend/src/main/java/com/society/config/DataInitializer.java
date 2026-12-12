@@ -85,6 +85,7 @@ public class DataInitializer implements CommandLineRunner {
         seedPaymentReassignPermission();
         seedOwnerEmailSendPermission();
         seedVisitorGatePermissions();
+        seedCashBookPermissions();
 
         Optional<User> existingAdmin = userRepository.findByUsername("admin");
 
@@ -319,6 +320,41 @@ public class DataInitializer implements CommandLineRunner {
         // Members (owners/tenants) can respond to requests for their units.
         for (String roleName : MEMBER_ROLES) {
             grantPermissionsToRole(roleName, visitorRespond);
+        }
+    }
+
+    /**
+     * Seeds the cash book (cash in hand) permissions. Each permission is granted to its default
+     * roles ONLY when it is first created, so later changes made on the role-permission screen
+     * (e.g. removing CASH_BOOK_CANCEL from a role) are not undone on restart.
+     * SUPER_ADMIN bypasses the checks via {@code hasRole('SUPER_ADMIN')}.
+     */
+    private void seedCashBookPermissions() {
+        seedPermissionWithDefaultRoles("CASH_BOOK_VIEW", "Cash book: view cash in hand, entries and reports",
+                List.of("MANAGER", "TREASURER", "SECRETARY", "CHAIRMAN", "AUDITOR"));
+        seedPermissionWithDefaultRoles("CASH_BOOK_CREATE",
+                "Cash book: record bank withdrawals, cash expenses and deposits",
+                List.of("MANAGER", "TREASURER"));
+        seedPermissionWithDefaultRoles("CASH_BOOK_CANCEL",
+                "Cash book: cancel a wrongly recorded entry (with reason)",
+                List.of("TREASURER", "SECRETARY"));
+        seedPermissionWithDefaultRoles("CASH_BOOK_RECONCILE",
+                "Cash book: record physical cash count and post shortage/excess",
+                List.of("MANAGER", "TREASURER"));
+        seedPermissionWithDefaultRoles("CASH_BOOK_EXPORT", "Cash book: download the Excel report",
+                List.of("MANAGER", "TREASURER", "SECRETARY", "CHAIRMAN", "AUDITOR"));
+    }
+
+    /** Creates the permission if missing and, only on first creation, grants it to the given roles. */
+    private void seedPermissionWithDefaultRoles(String name, String description, List<String> roleNames) {
+        if (permissionRepository.findByPermissionName(name).isPresent()) {
+            return;
+        }
+        Permission permission = ensurePermission(name, "cashbook", description);
+        // SUPER_ADMIN passes the backend check via hasRole, but the UI reads user.permissions.
+        grantPermissionsToRole("SUPER_ADMIN", permission);
+        for (String roleName : roleNames) {
+            grantPermissionsToRole(roleName, permission);
         }
     }
 
