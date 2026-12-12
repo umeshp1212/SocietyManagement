@@ -87,6 +87,13 @@ import { BackButtonComponent } from '@shared/components/back-button';
                 <mat-error *ngIf="unitForm.get('monthlyMaintenanceAmount')?.hasError('required')">Monthly maintenance amount is required</mat-error>
               </mat-form-field>
               <mat-form-field appearance="outline">
+                <mat-label>Water Tanks (override)</mat-label>
+                <input matInput type="number" formControlName="waterTankCount" min="0" step="1"
+                       placeholder="Leave blank to use BHK default">
+                <mat-hint>Set only if this flat's tank count differs from its BHK default</mat-hint>
+                <mat-error *ngIf="unitForm.get('waterTankCount')?.hasError('min')">Cannot be negative</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
                 <mat-label>Water Charges (Rs)</mat-label>
                 <input matInput type="number" formControlName="waterCharges"
                        [readonly]="hasActiveWaterConfig"
@@ -195,6 +202,7 @@ export class UnitFormComponent implements OnInit {
       bhkType: [null],
       areaSqft: [null],
       monthlyMaintenanceAmount: [null, Validators.required],
+      waterTankCount: [null, [Validators.min(0)]],
       waterCharges: [null],
       twoWheelerCount: [0, [Validators.min(0)]],
       fourWheelerCount: [0, [Validators.min(0)]],
@@ -203,6 +211,7 @@ export class UnitFormComponent implements OnInit {
 
     // Recompute the water charge from the live config whenever the BHK type changes.
     this.unitForm.get('bhkType')?.valueChanges.subscribe(() => this.recomputeWaterCharge());
+    this.unitForm.get('waterTankCount')?.valueChanges.subscribe(() => this.recomputeWaterCharge());
 
     // Load the active water charge configuration so the water field reflects reality
     // (read-only + auto-calculated) instead of hardcoded numbers.
@@ -268,7 +277,10 @@ export class UnitFormComponent implements OnInit {
     const bhk = this.unitForm.get('bhkType')?.value;
 
     if (this.waterConfig.waterSource === 'PRIVATE_TANKER') {
-      const tanks = this.tanksForBhk(bhk);
+      const override = this.unitForm.get('waterTankCount')?.value;
+      const tanks = (override !== null && override !== undefined && override !== '')
+        ? Number(override)
+        : this.tanksForBhk(bhk);
       const rate = Number(this.waterConfig.ratePerTank) || 0;
       const fixed = Number(this.waterConfig.fixedChargePerUnit) || 0;
       if (tanks != null) {

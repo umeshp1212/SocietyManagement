@@ -62,6 +62,7 @@ public class UnitService {
                 .areaSqft(request.getAreaSqft())
                 .monthlyMaintenanceAmount(request.getMonthlyMaintenanceAmount())
                 .waterCharges(request.getWaterCharges())
+                .waterTankCount(request.getWaterTankCount())
                 .parkingType(request.getParkingType() != null ? request.getParkingType()
                         : com.society.enums.ParkingType.NONE)
                 .twoWheelerCount(request.getTwoWheelerCount() != null ? request.getTwoWheelerCount() : 0)
@@ -92,6 +93,8 @@ public class UnitService {
         unit.setAreaSqft(request.getAreaSqft());
         unit.setMonthlyMaintenanceAmount(request.getMonthlyMaintenanceAmount());
         unit.setWaterCharges(request.getWaterCharges());
+        // Always assign (null clears the override and falls back to the BHK default)
+        unit.setWaterTankCount(request.getWaterTankCount());
         if (request.getParkingType() != null) {
             unit.setParkingType(request.getParkingType());
         }
@@ -316,6 +319,7 @@ public class UnitService {
                 .areaSqft(unit.getAreaSqft())
                 .monthlyMaintenanceAmount(unit.getMonthlyMaintenanceAmount())
                 .waterCharges(unit.getWaterCharges())
+                .waterTankCount(unit.getWaterTankCount())
                 .parkingType(unit.getParkingType())
                 .twoWheelerCount(unit.getTwoWheelerCount())
                 .fourWheelerCount(unit.getFourWheelerCount())

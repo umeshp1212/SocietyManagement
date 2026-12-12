@@ -62,6 +62,14 @@ public class Unit extends BaseEntity {
     private BigDecimal waterCharges;
 
     /**
+     * Optional per-unit override of the water tank count. When NULL the tank count
+     * comes from the active WaterChargeConfig's per-BHK allocation. Used for flats
+     * whose tank count differs from their BHK default (e.g. a 2BHK with 1 tank).
+     */
+    @Column(name = "water_tank_count")
+    private Integer waterTankCount;
+
+    /**
      * Parking type: NONE, TWO_WHEELER, FOUR_WHEELER, BOTH
      * Determines whether parking charges apply and which rate.
      */

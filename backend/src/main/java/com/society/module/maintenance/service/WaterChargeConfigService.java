@@ -151,6 +151,10 @@ public class WaterChargeConfigService {
      * Get tank count for a unit based on its BHK type.
      */
     public int getTankCountForUnit(WaterChargeConfig config, Unit unit) {
+        // Per-unit override wins over the BHK-type default
+        if (unit.getWaterTankCount() != null) {
+            return unit.getWaterTankCount();
+        }
         BhkType bhk = unit.getBhkType();
         if (bhk == null) {
             return config.getTanksBhk1() != null ? config.getTanksBhk1() : 3; // default

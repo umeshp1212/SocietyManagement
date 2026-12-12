@@ -26,6 +26,7 @@ public class UnitDTO {
     private BigDecimal areaSqft;
     private BigDecimal monthlyMaintenanceAmount;
     private BigDecimal waterCharges;
+    private Integer waterTankCount;
     private ParkingType parkingType;
     private Integer twoWheelerCount;
     private Integer fourWheelerCount;

@@ -46,6 +46,12 @@ public class UnitCreateRequest {
     private BigDecimal waterCharges;
 
     /**
+     * Optional per-unit tank count override (blank = use BHK-type default from water config)
+     */
+    @jakarta.validation.constraints.Min(value = 0, message = "Water tank count cannot be negative")
+    private Integer waterTankCount;
+
+    /**
      * Parking type: NONE, TWO_WHEELER, FOUR_WHEELER, BOTH. Informational label; the actual
      * parking charge is driven by the slot counts below (rate x count per vehicle type).
      */
