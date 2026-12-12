@@ -350,6 +350,8 @@ export class TdsConfigComponent implements OnInit {
 
   saveConfig(config: TdsConfig): void {
     this.http.put<any>(`${this.apiUrl}/tds-config/${config.tdsConfigId}`, {
+      vendorCategory: config.vendorCategory,
+      voucherCategory: config.voucherCategory,
       tdsSection: config.tdsSection,
       tdsRate: config.tdsRate,
       thresholdAmount: config.thresholdAmount,
@@ -378,6 +380,7 @@ export class TdsConfigComponent implements OnInit {
   }
 
   formatCategory(category: string): string {
+    if (!category) return '-';
     return category.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
   }
 }

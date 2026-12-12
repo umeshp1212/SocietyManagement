@@ -146,8 +146,15 @@ public class TdsConfigService {
         // Note: vendorCategory is kept for backward compatibility, voucherCategory is primary.
         // Normalize blanks to NULL so an edit never writes '' into a uniquely-constrained
         // category column (see createTdsConfig for why '' collides but NULL does not).
-        config.setVendorCategory(blankToNull(dto.getVendorCategory()));
-        config.setVoucherCategory(blankToNull(dto.getVoucherCategory()));
+        // Only touch category codes when the client actually sent them (non-null). The
+        // list-page toggle/save sends only rate/section/active fields; treating an absent
+        // category as "clear it" used to wipe the row's categories.
+        if (dto.getVendorCategory() != null) {
+            config.setVendorCategory(blankToNull(dto.getVendorCategory()));
+        }
+        if (dto.getVoucherCategory() != null) {
+            config.setVoucherCategory(blankToNull(dto.getVoucherCategory()));
+        }
         config.setTdsSection(dto.getTdsSection());
         config.setTdsRate(dto.getTdsRate());
         config.setThresholdAmount(dto.getThresholdAmount());
