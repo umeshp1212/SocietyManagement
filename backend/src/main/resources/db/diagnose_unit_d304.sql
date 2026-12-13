@@ -1,4 +1,10 @@
 -- Read-only diagnosis for unit D-304 (Cashfree 16449 + 2667 paid, bill shows paid 2667 only). Changes nothing.
+--
+-- HOW TO RUN (on the production server, from the project root; copy-paste this one line):
+--   docker exec -e MYSQL_PWD=root -i society-mysql mysql -u root society_management < backend/src/main/resources/db/diagnose_unit_d304.sql
+-- If root is denied, use the app user instead:
+--   docker exec -e MYSQL_PWD='CDwing@2019' -i society-mysql mysql -u society_app society_management < backend/src/main/resources/db/diagnose_unit_d304.sql
+--
 SET @u = (SELECT unit_id FROM units WHERE REPLACE(REPLACE(unit_number,'-',''),' ','') = 'D304' LIMIT 1);
 SELECT @u AS unit_id;
 
