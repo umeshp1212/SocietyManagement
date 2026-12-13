@@ -7,6 +7,11 @@
 -- New code closes the earlier bill (status CARRIED_FORWARD, balance 0) when a later bill is
 -- generated. This script applies the same rule to bills generated BEFORE that code existed.
 --
+-- KNOWN GAP: if a payment was recorded on the EARLIER bill after the later bill was generated
+-- (e.g. D-304, Dec 2026), the later bill's arrears still include the paid amount. After running
+-- this script, ALWAYS run preview_carry_forward_misapplied_payments.sql and then
+-- fix_carry_forward_misapplied_payments.sql. Best practice: run this migration while no member is paying.
+--
 -- Run order: 1) deploy the new backend once (ddl-auto=update adds the columns), 2) run this.
 -- Safe to run more than once. Run the PREVIEW first and check it.
 -- ============================================================
