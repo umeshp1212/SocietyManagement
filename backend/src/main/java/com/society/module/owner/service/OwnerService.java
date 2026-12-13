@@ -146,6 +146,11 @@ public class OwnerService {
         // Mark ALL existing owners as TRANSFERRED (if they don't own any other units)
         for (UnitOwner unitOwner : existingUnitOwners) {
             Owner existingOwner = unitOwner.getOwner();
+            // The incoming owner may already be a (co-)owner of this unit (e.g. a joint owner
+            // becoming the sole owner); never mark the new owner as transferred.
+            if (existingOwner.getOwnerId().equals(newOwner.getOwnerId())) {
+                continue;
+            }
             List<Unit> otherUnits = unitRepository.findByOwnerId(existingOwner.getOwnerId());
             long otherUnitCount = otherUnits.stream()
                     .filter(u -> !u.getUnitId().equals(unit.getUnitId()))
