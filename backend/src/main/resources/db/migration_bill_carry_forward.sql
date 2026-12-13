@@ -27,7 +27,8 @@ SET @ddl := IF(@et = 'enum',
 PREPARE s FROM @ddl; EXECUTE s; DEALLOCATE PREPARE s;
 
 -- Each open bill is handed to the NEXT later bill of the same unit, but only when that bill's
--- arrears are at least the open balance (i.e. it really did absorb it).
+-- arrears (principal previous_arrears + interest_arrears) are at least the open balance
+-- (i.e. it really did absorb it).
 DROP TEMPORARY TABLE IF EXISTS tmp_carry;
 CREATE TEMPORARY TABLE tmp_carry AS
 SELECT o.bill_id AS old_bill_id, o.balance_amount AS amount, n.bill_id AS new_bill_id,
@@ -42,7 +43,7 @@ JOIN maintenance_bills n
                   ORDER BY x.bill_year, x.bill_month LIMIT 1)
 WHERE o.status IN ('UNPAID', 'OVERDUE', 'PARTIALLY_PAID')
   AND o.balance_amount > 0
-  AND COALESCE(n.previous_arrears, 0) >= o.balance_amount;
+  AND COALESCE(n.previous_arrears, 0) + COALESCE(n.interest_arrears, 0) >= o.balance_amount;
 
 -- PREVIEW: what will be closed
 SELECT * FROM tmp_carry ORDER BY unit_id, old_year, old_month;
