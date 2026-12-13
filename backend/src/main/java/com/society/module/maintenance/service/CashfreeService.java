@@ -66,6 +66,7 @@ public class CashfreeService {
     private final ReceiptNumberService receiptNumberService;
     private final MaintenanceLedgerService ledgerService;
     private final SuspenseService suspenseService;
+    private final BillCarryForwardService carryForward;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /** Self-proxy so retry re-invokes @Transactional cores in a fresh transaction. */
@@ -344,7 +345,8 @@ public class CashfreeService {
             return;
         }
 
-        MaintenanceBill bill = billOptional.get();
+        // An order made for a bill that has since been carried into a later bill pays the open bill.
+        MaintenanceBill bill = carryForward.openBillFor(billOptional.get());
         BigDecimal balanceBefore = bill.getBalanceAmount() != null ? bill.getBalanceAmount() : BigDecimal.ZERO;
 
         // Fetch the real instrument (UPI/Card/...) and bank/UTR reference from Cashfree so

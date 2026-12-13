@@ -30,6 +30,9 @@ public interface MaintenanceBillRepository extends JpaRepository<MaintenanceBill
 
     List<MaintenanceBill> findByUnit_UnitIdOrderByBillYearDescBillMonthDesc(Long unitId);
 
+    /** Earlier bills whose balance was carried forward into the given bill. */
+    List<MaintenanceBill> findByCarriedIntoBillId(Long carriedIntoBillId);
+
     Page<MaintenanceBill> findByStatus(BillStatus status, Pageable pageable);
 
     @Query("SELECT b FROM MaintenanceBill b WHERE b.status IN ('UNPAID','OVERDUE','PARTIALLY_PAID') AND b.unit.unitId = :unitId ORDER BY b.billYear, b.billMonth")

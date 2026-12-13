@@ -165,12 +165,31 @@ public class MaintenanceBill extends BaseEntity {
     @Column(name = "unit_area_sqft", precision = 10, scale = 2)
     private BigDecimal unitAreaSqft;
 
+    /**
+     * Running-statement link. When a later bill is generated, it carries this bill's unpaid
+     * balance forward as arrears. This bill is then closed (status CARRIED_FORWARD, balance 0)
+     * and points at the bill that now holds the money, so the same dues are never counted on
+     * two open bills. Null while the bill is open.
+     */
+    @Column(name = "carried_into_bill_id")
+    private Long carriedIntoBillId;
+
+    /**
+     * The balance this bill handed to {@link #carriedIntoBillId}. Given back (added to the
+     * balance) if that later bill is regenerated, so the regenerated bill picks it up again.
+     */
+    @Column(name = "carried_forward_amount", precision = 10, scale = 2)
+    @Builder.Default
+    private BigDecimal carriedForwardAmount = BigDecimal.ZERO;
+
     @OneToMany(mappedBy = "bill", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
     @OrderBy("displayOrder ASC")
     private List<BillLineItem> lineItems = new ArrayList<>();
 
     public enum BillStatus {
-        UNPAID, PARTIALLY_PAID, PAID, OVERDUE
+        UNPAID, PARTIALLY_PAID, PAID, OVERDUE,
+        /** Unpaid balance moved into a later bill's arrears; nothing is payable on this bill. */
+        CARRIED_FORWARD
     }
 }

@@ -60,6 +60,9 @@ public class RazorpayService {
     @Autowired
     private com.society.module.maintenance.service.SuspenseService suspenseService;
 
+    @Autowired
+    private com.society.module.maintenance.service.BillCarryForwardService carryForward;
+
     /** Self-proxy so retry re-invokes the @Transactional core in a fresh transaction. */
     @Autowired
     @Lazy

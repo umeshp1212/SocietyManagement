@@ -69,6 +69,7 @@ public class MaintenanceBillService {
     private final com.society.module.maintenance.repository.MaintenanceLedgerRepository ledgerRepository;
     private final com.society.module.maintenance.repository.UnitAdvanceCreditRepository advanceCreditRepository;
     private final com.society.module.settings.service.SocietySettingsService societySettingsService;
+    private final BillCarryForwardService carryForward;
 
     /**
      * Resolve the effective monthly interest rate (%) charged on outstanding principal —
@@ -197,12 +198,17 @@ public class MaintenanceBillService {
                         // instead of the credit being lost (keeps regenerate idempotent).
                         refundAdvanceCredit(existingBill);
 
+                        // Give the earlier bills back the balances they handed to this bill, so
+                        // the regenerated bill carries them forward again (and closes them again).
+                        carryForward.reopenCarriedInto(existingBill);
+
                         billRepository.delete(existingBill);
                         billRepository.flush();
                         // Generate fresh bill
                         MaintenanceBill newBill = generateBillForUnit(unit, activeCharges, request, unitTagMap);
                         if (newBill != null) {
                             billRepository.save(newBill);
+                            carryForward.carryForwardInto(newBill);
                             ledgerService.record(newBill, null,
                                     MaintenanceLedger.EntryType.BILL_GENERATED, newBill.getTotalAmount(),
                                     BigDecimal.ZERO, newBill.getBalanceAmount(),
@@ -219,6 +225,8 @@ public class MaintenanceBillService {
             MaintenanceBill bill = generateBillForUnit(unit, activeCharges, request, unitTagMap);
             if (bill != null) {
                 billRepository.save(bill);
+                // This bill's arrears include every earlier unpaid balance: close those bills.
+                carryForward.carryForwardInto(bill);
                 ledgerService.record(bill, null,
                         MaintenanceLedger.EntryType.BILL_GENERATED, bill.getTotalAmount(),
                         BigDecimal.ZERO, bill.getBalanceAmount(),
@@ -783,6 +791,9 @@ public class MaintenanceBillService {
     public PaymentDTO recordOfflinePaymentTransactional(RecordOfflinePaymentRequest request) {
         MaintenanceBill bill = billRepository.findById(request.getBillId())
                 .orElseThrow(() -> new ResourceNotFoundException("Bill not found with id: " + request.getBillId()));
+        // A bill whose balance was carried into a later bill is not payable itself: the money
+        // goes to the open bill that now holds those dues.
+        bill = carryForward.openBillFor(bill);
 
         BigDecimal totalReceived = request.getAmount();
 
@@ -933,17 +944,27 @@ public class MaintenanceBillService {
         BigDecimal paidSoFar = bill.getPaidAmount() != null ? bill.getPaidAmount() : BigDecimal.ZERO;
         BigDecimal newPaid = paidSoFar.subtract(appliedToBill).max(BigDecimal.ZERO);
         bill.setPaidAmount(newPaid);
-        BigDecimal newBalance = bill.getTotalAmount().subtract(newPaid).max(BigDecimal.ZERO);
-        bill.setBalanceAmount(newBalance);
-
-        if (newPaid.compareTo(BigDecimal.ZERO) <= 0) {
-            bill.setStatus(BillStatus.UNPAID);
-        } else if (newBalance.compareTo(BigDecimal.ZERO) <= 0) {
-            bill.setStatus(BillStatus.PAID);
+        BigDecimal newBalance;
+        if (carryForward.isCarried(bill)) {
+            // The bill is closed into a later bill, which was charged only what was unpaid at the
+            // time. The reversed amount is now owed too, so it goes onto the open bill.
+            newBalance = BigDecimal.ZERO;
+            billRepository.save(bill);
+            carryForward.addOwedViaChain(bill, appliedToBill,
+                    "Payment " + payment.getReceiptNumber() + " reversed");
         } else {
-            bill.setStatus(BillStatus.PARTIALLY_PAID);
+            newBalance = bill.getTotalAmount().subtract(newPaid).max(BigDecimal.ZERO);
+            bill.setBalanceAmount(newBalance);
+
+            if (newPaid.compareTo(BigDecimal.ZERO) <= 0) {
+                bill.setStatus(BillStatus.UNPAID);
+            } else if (newBalance.compareTo(BigDecimal.ZERO) <= 0) {
+                bill.setStatus(BillStatus.PAID);
+            } else {
+                bill.setStatus(BillStatus.PARTIALLY_PAID);
+            }
+            billRepository.save(bill);
         }
-        billRepository.save(bill);
 
         // If this payment carried an advance-credit surplus, void that credit too so the whole
         // payment is undone together (money can't linger as credit after a reversal). If part of
@@ -1019,8 +1040,8 @@ public class MaintenanceBillService {
             throw new BusinessException("Payment is not linked to a bill and cannot be reassigned here");
         }
 
-        MaintenanceBill targetBill = billRepository.findById(targetBillId)
-                .orElseThrow(() -> new ResourceNotFoundException("Target bill not found with id: " + targetBillId));
+        MaintenanceBill targetBill = carryForward.openBillFor(billRepository.findById(targetBillId)
+                .orElseThrow(() -> new ResourceNotFoundException("Target bill not found with id: " + targetBillId)));
 
         if (targetBill.getBillId().equals(sourceBill.getBillId())) {
             throw new BusinessException("The payment is already assigned to this bill");
@@ -1054,16 +1075,25 @@ public class MaintenanceBillService {
                 ? sourceBill.getPaidAmount() : BigDecimal.ZERO;
         BigDecimal sourceNewPaid = sourcePaidSoFar.subtract(amount).max(BigDecimal.ZERO);
         sourceBill.setPaidAmount(sourceNewPaid);
-        BigDecimal sourceNewBalance = sourceBill.getTotalAmount().subtract(sourceNewPaid).max(BigDecimal.ZERO);
-        sourceBill.setBalanceAmount(sourceNewBalance);
-        if (sourceNewPaid.compareTo(BigDecimal.ZERO) <= 0) {
-            sourceBill.setStatus(BillStatus.UNPAID);
-        } else if (sourceNewBalance.compareTo(BigDecimal.ZERO) <= 0) {
-            sourceBill.setStatus(BillStatus.PAID);
+        BigDecimal sourceNewBalance;
+        if (carryForward.isCarried(sourceBill)) {
+            // Source bill is closed into a later bill: the amount taken off it is owed on the open bill.
+            sourceNewBalance = BigDecimal.ZERO;
+            billRepository.save(sourceBill);
+            carryForward.addOwedViaChain(sourceBill, amount,
+                    "Payment " + original.getReceiptNumber() + " moved to another unit");
         } else {
-            sourceBill.setStatus(BillStatus.PARTIALLY_PAID);
+            sourceNewBalance = sourceBill.getTotalAmount().subtract(sourceNewPaid).max(BigDecimal.ZERO);
+            sourceBill.setBalanceAmount(sourceNewBalance);
+            if (sourceNewPaid.compareTo(BigDecimal.ZERO) <= 0) {
+                sourceBill.setStatus(BillStatus.UNPAID);
+            } else if (sourceNewBalance.compareTo(BigDecimal.ZERO) <= 0) {
+                sourceBill.setStatus(BillStatus.PAID);
+            } else {
+                sourceBill.setStatus(BillStatus.PARTIALLY_PAID);
+            }
+            billRepository.save(sourceBill);
         }
-        billRepository.save(sourceBill);
 
         String reassignNote = "Reassigned to bill #" + targetBill.getBillId()
                 + " (unit " + targetBill.getUnit().getUnitNumber() + "): " + reason;

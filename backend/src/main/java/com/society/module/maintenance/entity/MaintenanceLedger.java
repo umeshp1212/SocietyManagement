@@ -85,7 +85,9 @@ public class MaintenanceLedger {
     public enum EntryType {
         BILL_GENERATED,
         PAYMENT_APPLIED,
-        PAYMENT_REVERSED
+        PAYMENT_REVERSED,
+        /** Balance moved to (negative) or given back from (positive) a later bill. */
+        CARRIED_FORWARD
     }
 
     public enum Source {
