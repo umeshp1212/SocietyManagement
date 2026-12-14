@@ -66,6 +66,14 @@ public class SocietySettings {
     @Builder.Default
     private String paymentGateway = "RAZORPAY";
 
+    /**
+     * Master switch for online (gateway) payments on the member portal. When false, no member
+     * can pay online. Null (legacy rows) is treated as enabled.
+     */
+    @Column(name = "online_payment_enabled", columnDefinition = "TINYINT(1) DEFAULT 1")
+    @Builder.Default
+    private Boolean onlinePaymentEnabled = true;
+
     // ===== Online Payment Discount Settings =====
 
     /**

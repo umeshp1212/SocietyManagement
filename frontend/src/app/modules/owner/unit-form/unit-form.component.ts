@@ -9,6 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { OwnerService } from '@core/services/owner.service';
 import { MaintenanceService } from '@core/services/maintenance.service';
 import { BackButtonComponent } from '@shared/components/back-button';
@@ -19,7 +20,7 @@ import { BackButtonComponent } from '@shared/components/back-button';
   imports: [
     CommonModule, ReactiveFormsModule, RouterModule, MatFormFieldModule,
     MatInputModule, MatSelectModule, MatButtonModule, MatCardModule,
-    MatSnackBarModule, MatDividerModule, BackButtonComponent
+    MatSnackBarModule, MatDividerModule, MatCheckboxModule, BackButtonComponent
   ],
   template: `
     <div class="form-container">
@@ -132,6 +133,13 @@ import { BackButtonComponent } from '@shared/components/back-button';
               </mat-form-field>
             </div>
 
+            <div class="form-row">
+              <mat-checkbox formControlName="onlinePaymentDisabled">Disable online payment for this flat</mat-checkbox>
+            </div>
+            <div class="info-box warn" *ngIf="unitForm.get('onlinePaymentDisabled')?.value">
+              Members of this flat will not be able to pay online. Record payments offline instead.
+            </div>
+
             <!-- Live Water Charge Info (from active Water Charge Configuration) -->
             <div class="info-box" *ngIf="waterInfo">
               {{ waterInfo }}
@@ -202,7 +210,8 @@ export class UnitFormComponent implements OnInit {
       waterCharges: [null],
       twoWheelerCount: [0, [Validators.min(0)]],
       fourWheelerCount: [0, [Validators.min(0)]],
-      occupancyStatus: ['VACANT']
+      occupancyStatus: ['VACANT'],
+      onlinePaymentDisabled: [false]
     });
 
     // Recompute the water charge from the live config whenever the BHK type changes.

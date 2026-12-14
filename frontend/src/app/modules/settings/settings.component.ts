@@ -150,6 +150,14 @@ import { environment } from '@env/environment';
           <mat-card-content>
             <p class="gateway-hint">Select the payment gateway for online maintenance payments on the member portal.</p>
             <div class="form-row">
+              <mat-slide-toggle formControlName="onlinePaymentEnabled" color="primary">
+                Allow online payments for all members
+              </mat-slide-toggle>
+            </div>
+            <p class="gateway-note" *ngIf="settingsForm.get('onlinePaymentEnabled')?.value === false">
+              Online payment is OFF for everyone. Members will not see Pay Online and must pay offline.
+            </p>
+            <div class="form-row">
               <mat-form-field>
                 <mat-label>Active Gateway</mat-label>
                 <mat-select formControlName="paymentGateway">
@@ -365,6 +373,7 @@ export class SettingsComponent implements OnInit {
       secretaryName: [''],
       treasurerName: [''],
       paymentGateway: ['RAZORPAY'],
+      onlinePaymentEnabled: [true],
       discountEnabled: [false],
       discountPercent: [0],
       discountDueDays: [10],

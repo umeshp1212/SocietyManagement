@@ -48,6 +48,7 @@ export interface Unit {
   occupancyStatus: 'SELF_OCCUPIED' | 'RENTED' | 'VACANT';
   twoWheelerCount?: number;
   fourWheelerCount?: number;
+  onlinePaymentDisabled?: boolean;
   status: string;
 }
 

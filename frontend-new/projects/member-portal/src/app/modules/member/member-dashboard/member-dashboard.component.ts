@@ -130,13 +130,21 @@ import { FcmService } from '@core/services/fcm.service';
             </div>
           </mat-card>
 
-          <mat-card class="summary-card action" *ngIf="dashboard.totalOutstanding > 0">
+          <mat-card class="summary-card action" *ngIf="dashboard.totalOutstanding > 0 && !dashboard.onlinePaymentDisabled">
             <mat-icon>payment</mat-icon>
             <div class="card-content">
               <span class="card-label">Pay Now</span>
               <button mat-raised-button color="primary" (click)="openPaymentDialog()">
                 <mat-icon>credit_card</mat-icon> Pay Online
               </button>
+            </div>
+          </mat-card>
+
+          <mat-card class="summary-card action" *ngIf="dashboard.totalOutstanding > 0 && dashboard.onlinePaymentDisabled">
+            <mat-icon>block</mat-icon>
+            <div class="card-content">
+              <span class="card-label">Online Payment Unavailable</span>
+              <span class="card-sub">Online payment is disabled for this flat. Please contact the society office to pay.</span>
             </div>
           </mat-card>
 
@@ -208,7 +216,7 @@ import { FcmService } from '@core/services/fcm.service';
                   <ng-container matColumnDef="action">
                     <th mat-header-cell *matHeaderCellDef>Action</th>
                     <td mat-cell *matCellDef="let bill">
-                      <button mat-mini-fab color="primary"
+                      <button mat-mini-fab color="primary" *ngIf="!dashboard.onlinePaymentDisabled"
                               (click)="openPaymentDialog(bill); $event.stopPropagation()"
                               matTooltip="Pay this bill">
                         <mat-icon>payment</mat-icon>

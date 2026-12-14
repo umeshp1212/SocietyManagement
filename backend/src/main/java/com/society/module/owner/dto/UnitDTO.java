@@ -30,6 +30,7 @@ public class UnitDTO {
     private ParkingType parkingType;
     private Integer twoWheelerCount;
     private Integer fourWheelerCount;
+    private Boolean onlinePaymentDisabled;
     private String primaryOwnerName;
     private String allOwnerNames;
     private List<UnitOwnerDTO> owners;

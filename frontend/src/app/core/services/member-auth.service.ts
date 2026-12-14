@@ -39,6 +39,7 @@ export interface MemberDashboard {
   discountDueDays: number;
   discountMessage: string;
   discountEligible: boolean;
+  onlinePaymentDisabled?: boolean;
 }
 
 export interface PaymentOrderResponse {

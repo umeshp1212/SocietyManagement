@@ -96,6 +96,15 @@ public class Unit extends BaseEntity {
     @Builder.Default
     private List<UnitOwner> unitOwners = new ArrayList<>();
 
+    /**
+     * When true, members of this unit cannot pay online (gateway) from the member portal.
+     * Admin can still record offline payments. Hibernate ddl-auto=update adds the column
+     * with DEFAULT 0, so existing rows stay online-enabled.
+     */
+    @Column(name = "online_payment_disabled", nullable = false, columnDefinition = "TINYINT(1) NOT NULL DEFAULT 0")
+    @Builder.Default
+    private Boolean onlinePaymentDisabled = false;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "occupancy_status", nullable = false)
     private OccupancyStatus occupancyStatus = OccupancyStatus.VACANT;

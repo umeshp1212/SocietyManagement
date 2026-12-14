@@ -79,6 +79,8 @@ public class MemberMaintenanceService {
                 .unitNumber(unit.getUnitNumber())
                 .wing(unit.getWing())
                 .floor(unit.getFloor())
+                .onlinePaymentDisabled(Boolean.TRUE.equals(unit.getOnlinePaymentDisabled())
+                        || Boolean.FALSE.equals(settingsService.getSettings().getOnlinePaymentEnabled()))
                 .totalOutstanding(totalOutstanding)
                 .outstandingBillCount(outstandingBills.size())
                 .totalPaid(totalPaidAllTime)

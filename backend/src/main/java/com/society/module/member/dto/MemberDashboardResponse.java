@@ -40,6 +40,9 @@ public class MemberDashboardResponse {
     // Recent payment history (last 10)
     private List<PaymentDTO> recentPayments;
 
+    /** True when admin has disabled online payment for this unit. */
+    private Boolean onlinePaymentDisabled;
+
     // Online payment discount info
     private Boolean discountEnabled;
     private BigDecimal discountPercent;

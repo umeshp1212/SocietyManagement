@@ -67,6 +67,7 @@ public class UnitService {
                         : com.society.enums.ParkingType.NONE)
                 .twoWheelerCount(request.getTwoWheelerCount() != null ? request.getTwoWheelerCount() : 0)
                 .fourWheelerCount(request.getFourWheelerCount() != null ? request.getFourWheelerCount() : 0)
+                .onlinePaymentDisabled(Boolean.TRUE.equals(request.getOnlinePaymentDisabled()))
                 .occupancyStatus(OccupancyStatus.VACANT)
                 .status("ACTIVE")
                 .build();
@@ -106,6 +107,9 @@ public class UnitService {
         }
         if (request.getOccupancyStatus() != null) {
             unit.setOccupancyStatus(request.getOccupancyStatus());
+        }
+        if (request.getOnlinePaymentDisabled() != null) {
+            unit.setOnlinePaymentDisabled(request.getOnlinePaymentDisabled());
         }
 
         unit = unitRepository.save(unit);
@@ -320,6 +324,7 @@ public class UnitService {
                 .monthlyMaintenanceAmount(unit.getMonthlyMaintenanceAmount())
                 .waterCharges(unit.getWaterCharges())
                 .waterTankCount(unit.getWaterTankCount())
+                .onlinePaymentDisabled(Boolean.TRUE.equals(unit.getOnlinePaymentDisabled()))
                 .parkingType(unit.getParkingType())
                 .twoWheelerCount(unit.getTwoWheelerCount())
                 .fourWheelerCount(unit.getFourWheelerCount())

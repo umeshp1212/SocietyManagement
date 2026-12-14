@@ -70,6 +70,11 @@ public class UnitCreateRequest {
     private Integer fourWheelerCount;
 
     /**
+     * When true, this unit cannot pay online. Null leaves the current value unchanged on update.
+     */
+    private Boolean onlinePaymentDisabled;
+
+    /**
      * Occupancy status: SELF_OCCUPIED, RENTED, VACANT.
      * Optional on create (defaults to VACANT); settable on update.
      */

@@ -8,6 +8,7 @@ import com.society.module.maintenance.service.CashfreeService;
 import com.society.module.member.dto.CreatePaymentOrderRequest;
 import com.society.module.member.dto.PaymentOrderResponse;
 import com.society.module.member.dto.VerifyPaymentRequest;
+import com.society.module.owner.repository.UnitRepository;
 import com.society.module.settings.entity.SocietySettings;
 import com.society.module.settings.service.SocietySettingsService;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,7 @@ public class PaymentGatewayRouter {
     private final CashfreeService cashfreeService;
     private final SocietySettingsService settingsService;
     private final MaintenanceBillRepository billRepository;
+    private final UnitRepository unitRepository;
 
     /**
      * Get the active payment gateway from society settings.
@@ -50,6 +52,20 @@ public class PaymentGatewayRouter {
      * Applies online payment discount if eligible.
      */
     public PaymentOrderResponse createOrder(Long ownerId, CreatePaymentOrderRequest request) {
+        // Block units for which admin has disabled online payment (only new orders;
+        // verify stays open so an already-started payment is still recorded).
+        if (Boolean.FALSE.equals(settingsService.getSettings().getOnlinePaymentEnabled())) {
+            throw new BusinessException(
+                    "Online payment is currently disabled. Please contact the society office to pay.");
+        }
+        boolean onlineDisabled = unitRepository.findById(request.getUnitId())
+                .map(u -> Boolean.TRUE.equals(u.getOnlinePaymentDisabled()))
+                .orElse(false);
+        if (onlineDisabled) {
+            throw new BusinessException(
+                    "Online payment is disabled for this flat. Please contact the society office to pay.");
+        }
+
         String gateway = getActiveGateway();
         SocietySettings settings = settingsService.getSettings();
 
