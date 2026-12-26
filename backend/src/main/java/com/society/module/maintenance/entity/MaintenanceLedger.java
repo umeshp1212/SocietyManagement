@@ -87,7 +87,9 @@ public class MaintenanceLedger {
         PAYMENT_APPLIED,
         PAYMENT_REVERSED,
         /** Balance moved to (negative) or given back from (positive) a later bill. */
-        CARRIED_FORWARD
+        CARRIED_FORWARD,
+        /** Bill figures overwritten with the accountant's values (bulk CSV/Excel upload). */
+        ACCOUNTANT_CORRECTION
     }
 
     public enum Source {
