@@ -9,6 +9,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatInputModule } from '@angular/material/input';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import { OwnerService } from '@core/services/owner.service';
 import { AuthService } from '@core/services/auth.service';
 import { Unit } from '@core/models/owner.model';
@@ -18,7 +21,7 @@ import { Unit } from '@core/models/owner.model';
   standalone: true,
   imports: [
     CommonModule, RouterModule, FormsModule, MatTableModule, MatPaginatorModule,
-    MatButtonModule, MatIconModule, MatFormFieldModule, MatSelectModule, MatTooltipModule
+    MatButtonModule, MatIconModule, MatFormFieldModule, MatSelectModule, MatTooltipModule, MatInputModule
   ],
   template: `
     <div class="container">
@@ -36,6 +39,22 @@ import { Unit } from '@core/models/owner.model';
       </p>
 
       <div class="search-bar">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Search unit, wing or owner</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput [(ngModel)]="searchTerm" (input)="onSearchInput()" placeholder="e.g. A-101 or owner name">
+          <button mat-icon-button matSuffix *ngIf="searchTerm" (click)="clearSearch()" matTooltip="Clear">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Online Payment</mat-label>
+          <mat-select [(ngModel)]="onlinePayFilter" (selectionChange)="loadUnits(true)">
+            <mat-option value="">All</mat-option>
+            <mat-option value="DISABLED">Disabled</mat-option>
+            <mat-option value="ENABLED">Enabled</mat-option>
+          </mat-select>
+        </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Unit Type</mat-label>
           <mat-select [(ngModel)]="typeFilter" (selectionChange)="loadUnits(true)">
@@ -80,6 +99,13 @@ import { Unit } from '@core/models/owner.model';
             </span>
           </td>
         </ng-container>
+        <ng-container matColumnDef="onlinePayment">
+          <th mat-header-cell *matHeaderCellDef>Online Pay</th>
+          <td mat-cell *matCellDef="let u">
+            <span class="status-badge disabled" *ngIf="u.onlinePaymentDisabled">Disabled</span>
+            <span *ngIf="!u.onlinePaymentDisabled">-</span>
+          </td>
+        </ng-container>
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef>Actions</th>
           <td mat-cell *matCellDef="let u">
@@ -108,23 +134,36 @@ import { Unit } from '@core/models/owner.model';
 })
 export class UnitListComponent implements OnInit {
   units: Unit[] = [];
-  displayedColumns = ['unitNumber', 'wing', 'unitType', 'owners', 'occupancyStatus', 'actions'];
+  displayedColumns = ['unitNumber', 'wing', 'unitType', 'owners', 'occupancyStatus', 'onlinePayment', 'actions'];
   totalElements = 0;
   pageSize = 20;
   currentPage = 0;
   typeFilter = '';
   occupancyFilter = '';
+  searchTerm = '';
+  onlinePayFilter = '';
+  private searchInput$ = new Subject<void>();
 
   constructor(private ownerService: OwnerService, private authService: AuthService) {}
 
-  ngOnInit(): void { this.loadUnits(); }
+  ngOnInit(): void {
+    // Search runs on the server across ALL units, not just the loaded page.
+    this.searchInput$.pipe(debounceTime(300)).subscribe(() => this.loadUnits(true));
+    this.loadUnits();
+  }
+
+  onSearchInput(): void { this.searchInput$.next(); }
+
+  clearSearch(): void { this.searchTerm = ''; this.loadUnits(true); }
 
   loadUnits(resetPage = false): void {
     if (resetPage) this.currentPage = 0;
     this.ownerService.getAllUnits(this.currentPage, this.pageSize,
       undefined,
       this.typeFilter || undefined,
-      this.occupancyFilter || undefined
+      this.occupancyFilter || undefined,
+      this.searchTerm.trim() || undefined,
+      this.onlinePayFilter ? this.onlinePayFilter === 'DISABLED' : undefined
     ).subscribe(res => {
       if (res.success) {
         this.units = res.data.content;

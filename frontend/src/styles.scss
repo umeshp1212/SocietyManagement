@@ -64,6 +64,7 @@ html, body {
   &.inactive { background: #eceff1; color: #546e7a; }
   &.blacklisted { background: #ffebee; color: #c62828; }
   &.expired { background: #ffebee; color: #c62828; }
+  &.disabled { background: #ffebee; color: #c62828; }
 }
 
 .form-container {

@@ -14,6 +14,8 @@ public class BillDTO {
     private Long unitId;
     private String unitNumber;
     private String ownerName;
+    /** True when online payment is disabled for this bill's unit. */
+    private Boolean onlinePaymentDisabled;
     private Integer billMonth;
     private Integer billYear;
     private String billPeriod;

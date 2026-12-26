@@ -50,8 +50,11 @@ public class UnitController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String wing,
             @RequestParam(required = false) String unitType,
-            @RequestParam(required = false) String occupancyStatus) {
-        PagedResponse<UnitDTO> units = unitService.getAllUnits(page, size, wing, unitType, occupancyStatus);
+            @RequestParam(required = false) String occupancyStatus,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Boolean onlinePaymentDisabled) {
+        PagedResponse<UnitDTO> units = unitService.getAllUnits(page, size, wing, unitType, occupancyStatus,
+                search, onlinePaymentDisabled);
         return ResponseEntity.ok(ApiResponse.success(units));
     }
 

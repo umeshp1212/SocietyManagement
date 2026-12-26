@@ -108,7 +108,11 @@ import { AuthService } from '@core/services/auth.service';
       <table mat-table [dataSource]="bills" class="mat-elevation-z2">
         <ng-container matColumnDef="unitNumber">
           <th mat-header-cell *matHeaderCellDef>Unit No</th>
-          <td mat-cell *matCellDef="let bill">{{ bill.unitNumber }}</td>
+          <td mat-cell *matCellDef="let bill">
+            {{ bill.unitNumber }}
+            <span class="status-badge disabled" style="margin-left: 6px;" *ngIf="bill.onlinePaymentDisabled"
+                  title="Online payment is disabled for this flat">No Online Pay</span>
+          </td>
         </ng-container>
         <ng-container matColumnDef="ownerName">
           <th mat-header-cell *matHeaderCellDef>Owner</th>

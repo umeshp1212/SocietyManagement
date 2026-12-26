@@ -1367,6 +1367,7 @@ public class MaintenanceBillService {
         dto.setUnitId(bill.getUnit().getUnitId());
         dto.setUnitNumber(bill.getUnit().getUnitNumber());
         dto.setOwnerName(bill.getUnit().getOwnerNames());
+        dto.setOnlinePaymentDisabled(Boolean.TRUE.equals(bill.getUnit().getOnlinePaymentDisabled()));
         dto.setBillMonth(bill.getBillMonth());
         dto.setBillYear(bill.getBillYear());
         dto.setBillPeriod(Month.of(bill.getBillMonth()).name() + " " + bill.getBillYear());

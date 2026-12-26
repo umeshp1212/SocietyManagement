@@ -70,11 +70,14 @@ export class OwnerService {
     return this.http.get<ApiResponse<Unit>>(`${this.unitUrl}/${unitId}`);
   }
 
-  getAllUnits(page = 0, size = 20, wing?: string, unitType?: string, occupancyStatus?: string): Observable<ApiResponse<PagedResponse<Unit>>> {
+  getAllUnits(page = 0, size = 20, wing?: string, unitType?: string, occupancyStatus?: string,
+                search?: string, onlinePaymentDisabled?: boolean): Observable<ApiResponse<PagedResponse<Unit>>> {
     let params = new HttpParams().set('page', page).set('size', size);
     if (wing) params = params.set('wing', wing);
     if (unitType) params = params.set('unitType', unitType);
     if (occupancyStatus) params = params.set('occupancyStatus', occupancyStatus);
+    if (search) params = params.set('search', search);
+    if (onlinePaymentDisabled !== undefined) params = params.set('onlinePaymentDisabled', onlinePaymentDisabled);
     return this.http.get<ApiResponse<PagedResponse<Unit>>>(this.unitUrl, { params });
   }
 

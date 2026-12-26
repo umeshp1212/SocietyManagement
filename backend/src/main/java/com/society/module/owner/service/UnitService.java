@@ -122,28 +122,39 @@ public class UnitService {
         return mapToDTO(unit);
     }
 
-    public PagedResponse<UnitDTO> getAllUnits(int page, int size, String wing, String unitType, String occupancyStatus) {
+    public PagedResponse<UnitDTO> getAllUnits(int page, int size, String wing, String unitType,
+                                              String occupancyStatus, String search,
+                                              Boolean onlinePaymentDisabled) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("unitId").ascending());
-        Page<Unit> unitPage;
 
-        boolean hasWing = wing != null && !wing.isBlank();
-        boolean hasType = unitType != null && !unitType.isBlank();
-        boolean hasOccupancy = occupancyStatus != null && !occupancyStatus.isBlank();
+        UnitType type = (unitType != null && !unitType.isBlank()) ? UnitType.valueOf(unitType) : null;
+        OccupancyStatus occupancy = (occupancyStatus != null && !occupancyStatus.isBlank())
+                ? OccupancyStatus.valueOf(occupancyStatus) : null;
+        String wingFilter = (wing != null && !wing.isBlank()) ? wing : null;
+        String term = (search != null && !search.isBlank()) ? "%" + search.trim().toLowerCase() + "%" : null;
 
-        if (hasOccupancy && hasType) {
-            // Both filters - use combined query
-            unitPage = unitRepository.findByUnitTypeAndOccupancyStatus(
-                    UnitType.valueOf(unitType), OccupancyStatus.valueOf(occupancyStatus), pageable);
-        } else if (hasWing) {
-            unitPage = unitRepository.findByWing(wing, pageable);
-        } else if (hasType) {
-            unitPage = unitRepository.findByUnitType(UnitType.valueOf(unitType), pageable);
-        } else if (hasOccupancy) {
-            unitPage = unitRepository.findByOccupancyStatus(OccupancyStatus.valueOf(occupancyStatus), pageable);
-        } else {
-            unitPage = unitRepository.findAll(pageable);
-        }
-
+        // Server-side filter + search across ALL units, not just the loaded page.
+        org.springframework.data.jpa.domain.Specification<Unit> spec = (root, query, cb) -> {
+            List<jakarta.persistence.criteria.Predicate> p = new ArrayList<>();
+            if (type != null) p.add(cb.equal(root.get("unitType"), type));
+            if (occupancy != null) p.add(cb.equal(root.get("occupancyStatus"), occupancy));
+            if (wingFilter != null) p.add(cb.equal(root.get("wing"), wingFilter));
+            if (onlinePaymentDisabled != null) {
+                p.add(cb.equal(root.get("onlinePaymentDisabled"), onlinePaymentDisabled));
+            }
+            if (term != null) {
+                query.distinct(true);
+                jakarta.persistence.criteria.Join<Object, Object> owner =
+                        root.join("unitOwners", jakarta.persistence.criteria.JoinType.LEFT)
+                            .join("owner", jakarta.persistence.criteria.JoinType.LEFT);
+                p.add(cb.or(
+                        cb.like(cb.lower(root.get("unitNumber")), term),
+                        cb.like(cb.lower(root.get("wing")), term),
+                        cb.like(cb.lower(owner.get("fullName")), term)));
+            }
+            return cb.and(p.toArray(new jakarta.persistence.criteria.Predicate[0]));
+        };
+        Page<Unit> unitPage = unitRepository.findAll(spec, pageable);
         List<UnitDTO> content = unitPage.getContent().stream()
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());
