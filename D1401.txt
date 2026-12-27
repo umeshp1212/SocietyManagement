@@ -1,0 +1,107 @@
+ubuntu@ip-172-31-5-222:~/society-management$ docker exec -e MYSQL_PWD='CDwing@2019' -i society-mysql mysql -u society_app societ                         y_management < backend/src/main/resources/db/diagnose_unit_d1401.sql
+unit_id
+159
+bill_id bill_month      bill_year       status  amount  principal_arrears       interest_arrears        new_interest    last_rec                         eipt_amount     adjustment      credit_applied  total_amount    paid_amount     balance_amount  carried_into_bill_id    carried_                         forward_amount  created_on      modified_on
+6107    11      2026    CARRIED_FORWARD 2631.00 38772.00        4015.00 388.00  0.00    0.00    0.00    45418.00        0.00   0                         .00     NULL    45418.00        2026-11-17 14:00:13.036642      2026-12-27 08:45:51.357016
+6564    12      2026    UNPAID  2631.00 0.00    0.00    0.00    0.00    0.00    0.00    2631.00 0.00    2631.00 NULL    0.00   2                         026-12-27 12:28:36.927202       2026-12-27 12:28:55.760649
+ledger_id       bill_id entry_type      amount  balance_before  balance_after   source  performed_by    performed_on    referenc                         e       reason
+176     NULL    BILL_GENERATED  45418.00        0.00    45418.00        SYSTEM  secretary       2026-11-16 12:03:55.771303     N                         ULL     Bill regenerated
+338     NULL    BILL_GENERATED  45418.00        0.00    45418.00        SYSTEM  secretary       2026-11-16 12:06:06.859636     N                         ULL     Bill regenerated
+503     NULL    BILL_GENERATED  45418.00        0.00    45418.00        SYSTEM  secretary       2026-11-16 13:05:00.761850     N                         ULL     Bill regenerated
+666     NULL    BILL_GENERATED  45418.00        0.00    45418.00        SYSTEM  secretary       2026-11-16 13:51:38.111892     N                         ULL     Bill regenerated
+826     NULL    BILL_GENERATED  45418.00        0.00    45418.00        SYSTEM  secretary       2026-11-16 15:55:18.700585     N                         ULL     Bill regenerated
+994     NULL    BILL_GENERATED  45418.00        0.00    45418.00        SYSTEM  secretary       2026-11-17 12:23:23.203183     N                         ULL     Bill regenerated
+1147    NULL    BILL_GENERATED  45418.00        0.00    45418.00        SYSTEM  secretary       2026-11-17 12:38:46.809254     N                         ULL     Bill regenerated
+1300    NULL    BILL_GENERATED  45418.00        0.00    45418.00        SYSTEM  secretary       2026-11-17 12:43:41.500567     N                         ULL     Bill regenerated
+1453    NULL    BILL_GENERATED  45418.00        0.00    45418.00        SYSTEM  secretary       2026-11-17 12:47:03.343509     N                         ULL     Bill regenerated
+1606    NULL    BILL_GENERATED  45418.00        0.00    45418.00        SYSTEM  secretary       2026-11-17 12:49:30.270643     N                         ULL     Bill regenerated
+1759    NULL    BILL_GENERATED  45418.00        0.00    45418.00        SYSTEM  secretary       2026-11-17 12:53:48.398804     N                         ULL     Bill regenerated
+1912    NULL    BILL_GENERATED  45418.00        0.00    45418.00        SYSTEM  secretary       2026-11-17 13:03:24.035105     N                         ULL     Bill regenerated
+2065    NULL    BILL_GENERATED  45418.00        0.00    45418.00        SYSTEM  secretary       2026-11-17 14:00:13.039854     N                         ULL     Bill regenerated
+2384    NULL    BILL_GENERATED  48433.00        0.00    48433.00        SYSTEM  secretary       2026-12-10 20:30:03.462893     N                         ULL     Bill generated
+2527    6107    CARRIED_FORWARD -45418.00       45418.00        0.00    SYSTEM  SYSTEM  2026-12-13 09:40:53.000000      NULL   B                         alance carried forward to 12/2026 bill #6285 (migration)
+2872    6107    CARRIED_FORWARD 45418.00        0.00    45418.00        SYSTEM  secretary       2026-12-27 08:45:51.276764     N                         ULL     Reopened: DECEMBER 2026 bill #6285 is being regenerated
+2873    6107    CARRIED_FORWARD -45418.00       45418.00        0.00    SYSTEM  secretary       2026-12-27 08:45:51.349378     N                         ULL     Balance carried forward to DECEMBER 2026 bill #null
+2874    NULL    BILL_GENERATED  48433.00        0.00    48433.00        SYSTEM  secretary       2026-12-27 08:45:51.349849     N                         ULL     Bill regenerated
+3023    NULL    BILL_GENERATED  2601.00 0.00    2601.00 SYSTEM  manager 2026-12-27 11:32:40.159850      NULL    Bill regenerated
+3045    NULL    BILL_GENERATED  2631.00 0.00    2631.00 SYSTEM  secretary       2026-12-27 12:28:36.934183      NULL    Bill reg                         enerated
+unit_number     closed_bill     bill_month      carried_forward_amount  carried_into_bill_id    target_exists   target_arrears
+C-1001  6021    11      460.00  NULL    NULL    NULL
+C-1002  6022    11      4304.00 NULL    NULL    NULL
+C-1003  6023    11      14828.00        NULL    NULL    NULL
+C-1005  6024    11      998.00  NULL    NULL    NULL
+C-101   5971    11      4730.00 NULL    NULL    NULL
+C-102   5972    11      464641.00       NULL    NULL    NULL
+C-103   5973    11      1882.00 NULL    NULL    NULL
+C-1101  6026    11      39185.00        NULL    NULL    NULL
+C-1105  6029    11      16714.00        NULL    NULL    NULL
+C-1106  6030    11      16986.00        NULL    NULL    NULL
+C-1203  6032    11      30442.00        NULL    NULL    NULL
+C-1204  6033    11      17256.00        NULL    NULL    NULL
+C-1206  6034    11      30375.00        NULL    NULL    NULL
+C-1301  6035    11      321452.00       NULL    NULL    NULL
+C-1302  6036    11      2901.00 NULL    NULL    NULL
+C-1306  6040    11      9710.00 NULL    NULL    NULL
+C-201   5977    11      2669.00 NULL    NULL    NULL
+C-202   5978    11      2609.00 NULL    NULL    NULL
+C-203   5979    11      2863.00 NULL    NULL    NULL
+C-204   5980    11      38599.00        NULL    NULL    NULL
+C-301   5983    11      0.00    NULL    NULL    NULL
+C-302   5984    11      9918.00 NULL    NULL    NULL
+C-303   5985    11      8718.00 NULL    NULL    NULL
+C-304   5986    11      252712.00       NULL    NULL    NULL
+C-401   5989    11      13235.00        NULL    NULL    NULL
+C-402   5990    11      2665.00 NULL    NULL    NULL
+C-404   5992    11      1.00    NULL    NULL    NULL
+C-502   5995    11      6202.00 NULL    NULL    NULL
+C-503   5996    11      6563.00 NULL    NULL    NULL
+C-505   5998    11      6296.00 6155    6155    6262.00
+C-602   6001    11      9244.00 NULL    NULL    NULL
+C-603   6002    11      0.00    NULL    NULL    NULL
+C-703   6008    11      14676.00        NULL    NULL    NULL
+C-704   6009    11      46805.00        NULL    NULL    NULL
+C-706   6011    11      0.00    NULL    NULL    NULL
+C-802   6012    11      0.00    NULL    NULL    NULL
+C-805   6014    11      2659.00 NULL    NULL    NULL
+C-806   6015    11      3791.00 NULL    NULL    NULL
+C-902   6017    11      0.00    NULL    NULL    NULL
+C-903   6018    11      0.00    NULL    NULL    NULL
+C-904   6124    11      57330.00        NULL    NULL    NULL
+C-905   6020    11      0.00    NULL    NULL    NULL
+D-1001  6087    11      2630.00 NULL    NULL    NULL
+D-1005  6090    11      20404.00        NULL    NULL    NULL
+D-1006  6091    11      20915.00        NULL    NULL    NULL
+D-102   6047    11      2631.00 NULL    NULL    NULL
+D-106   6049    11      8666.00 NULL    NULL    NULL
+D-1102  6092    11      0.00    NULL    NULL    NULL
+D-1104  6094    11      0.00    NULL    NULL    NULL
+D-1105  6095    11      15784.00        NULL    NULL    NULL
+D-1204  6100    11      10247.00        NULL    NULL    NULL
+D-1304  6105    11      19074.00        NULL    NULL    NULL
+D-1401  6107    11      45418.00        NULL    NULL    NULL
+D-1402  6108    11      48442.00        NULL    NULL    NULL
+D-1403  6109    11      40972.00        NULL    NULL    NULL
+D-202   6050    11      9227.00 NULL    NULL    NULL
+D-303   6056    11      112426.00       NULL    NULL    NULL
+D-306   6058    11      21049.00        NULL    NULL    NULL
+D-401   6059    11      5944.00 NULL    NULL    NULL
+D-402   6060    11      1170.00 NULL    NULL    NULL
+D-403   6061    11      13349.00        NULL    NULL    NULL
+D-406   6063    11      99909.00        NULL    NULL    NULL
+D-501   6064    11      2756.00 NULL    NULL    NULL
+D-505   6066    11      1035.00 NULL    NULL    NULL
+D-604   6069    11      23850.00        6242    6242    23335.00
+D-605   6070    11      298287.00       NULL    NULL    NULL
+D-702   6073    11      222637.00       NULL    NULL    NULL
+D-703   6074    11      6049.00 NULL    NULL    NULL
+D-802   6078    11      15881.00        NULL    NULL    NULL
+D-803   6079    11      5584.00 NULL    NULL    NULL
+D-905   6085    11      3341.00 NULL    NULL    NULL
+S-0024  6111    11      423688.00       NULL    NULL    NULL
+S-0025  6112    11      284454.00       NULL    NULL    NULL
+S-0033  6119    11      2462.00 NULL    NULL    NULL
+S-0034  6120    11      2462.00 NULL    NULL    NULL
+S-0035  6121    11      0.00    NULL    NULL    NULL
+S-0036  6122    11      11595.00        NULL    NULL    NULL
+S-0037  6123    11      38535.00        NULL    NULL    NULL
+ubuntu@ip-172-31-5-222:~/society-management$
