@@ -201,13 +201,17 @@ public class MaintenanceBillService {
                         // Give the earlier bills back the balances they handed to this bill, so
                         // the regenerated bill carries them forward again (and closes them again).
                         carryForward.reopenCarriedInto(existingBill);
+                        carryForward.reopenOrphanedCarried(unit.getUnitId(), request.getMonth(), request.getYear());
 
                         billRepository.delete(existingBill);
                         billRepository.flush();
                         // Generate fresh bill
                         MaintenanceBill newBill = generateBillForUnit(unit, activeCharges, request, unitTagMap);
                         if (newBill != null) {
-                            billRepository.save(newBill);
+                            // Keep the RETURNED instance: MaintenanceBill has a non-null @Version,
+                            // so save() merges and returns a managed copy; the original keeps a
+                            // null id (carry-forward then closed earlier bills "into bill #null").
+                            newBill = billRepository.save(newBill);
                             carryForward.carryForwardInto(newBill);
                             ledgerService.record(newBill, null,
                                     MaintenanceLedger.EntryType.BILL_GENERATED, newBill.getTotalAmount(),
@@ -222,9 +226,11 @@ public class MaintenanceBillService {
             }
 
             // Generate bill with line items
+            carryForward.reopenOrphanedCarried(unit.getUnitId(), request.getMonth(), request.getYear());
             MaintenanceBill bill = generateBillForUnit(unit, activeCharges, request, unitTagMap);
             if (bill != null) {
-                billRepository.save(bill);
+                // Keep the returned managed instance (see regenerate branch above).
+                bill = billRepository.save(bill);
                 // This bill's arrears include every earlier unpaid balance: close those bills.
                 carryForward.carryForwardInto(bill);
                 ledgerService.record(bill, null,

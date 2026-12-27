@@ -39,6 +39,10 @@ public class BillCarryForwardService {
      * is saved (it needs an id). Its arrears were computed from exactly these balances.
      */
     public void carryForwardInto(MaintenanceBill newBill) {
+        if (newBill.getBillId() == null) {
+            // Closing bills into an unsaved bill loses their dues (carried_into_bill_id NULL).
+            throw new IllegalStateException("carryForwardInto needs a saved bill (id is null)");
+        }
         Long unitId = newBill.getUnit().getUnitId();
         List<MaintenanceBill> open = billRepository.findOutstandingByUnit(unitId);
         for (MaintenanceBill b : open) {
@@ -77,6 +81,39 @@ public class BillCarryForwardService {
                     "Reopened: " + label(bill) + " bill #" + bill.getBillId() + " is being regenerated");
         }
         if (!carried.isEmpty()) {
+            billRepository.flush();
+        }
+    }
+
+    /**
+     * Repair bills of the unit, earlier than month/year, that were closed as CARRIED_FORWARD into
+     * no bill (carried_into_bill_id NULL). A bug (Dec 2026) saved the new bill but carried into
+     * its unsaved copy, so those dues were in no open bill and later (re)generated bills lost
+     * them. Reopening gives the balance back so the bill being generated carries it again.
+     * Call before calculating the new bill's arrears.
+     */
+    public void reopenOrphanedCarried(Long unitId, int month, int year) {
+        List<MaintenanceBill> orphans = billRepository.findByUnit_UnitIdOrderByBillYearDescBillMonthDesc(unitId)
+                .stream()
+                .filter(b -> b.getStatus() == BillStatus.CARRIED_FORWARD && b.getCarriedIntoBillId() == null)
+                .filter(b -> b.getBillYear() < year || (b.getBillYear() == year && b.getBillMonth() < month))
+                .toList();
+        for (MaintenanceBill b : orphans) {
+            BigDecimal before = nz(b.getBalanceAmount());
+            BigDecimal giveBack = nz(b.getCarriedForwardAmount());
+            BigDecimal balance = before.add(giveBack);
+            b.setBalanceAmount(balance);
+            b.setCarriedForwardAmount(BigDecimal.ZERO);
+            b.setStatus(openStatus(b));
+            billRepository.save(b);
+            ledgerService.record(b, null, MaintenanceLedger.EntryType.CARRIED_FORWARD, giveBack,
+                    before, balance, MaintenanceLedger.Source.SYSTEM, null,
+                    "Reopened: was carried forward into no bill (repair before generating "
+                            + Month.of(month).name() + " " + year + ")");
+            log.warn("Reopened orphaned carried-forward bill {} (unit {}, {}/{}): balance {} -> {}",
+                    b.getBillId(), unitId, b.getBillMonth(), b.getBillYear(), before, balance);
+        }
+        if (!orphans.isEmpty()) {
             billRepository.flush();
         }
     }
