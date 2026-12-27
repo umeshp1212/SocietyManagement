@@ -720,6 +720,48 @@ public class MaintenanceBillService {
                 .orElse(BigDecimal.ZERO);
     }
 
+    /**
+     * Principal of the PREVIOUS month's bill that was paid after that bill's due date (payments
+     * dated after dueDate, status SUCCESS/VERIFIED). Allocation is interest-first, so the part of
+     * the late payments that cleared the bill's interest (still unpaid at the due date) is
+     * excluded. Returns 0 when there was no prior bill or nothing was paid late. Only the
+     * immediately previous bill is considered: older late payers were already charged interest on
+     * the bills generated while they were still outstanding.
+     */
+    private BigDecimal latePaidPrincipalOfPreviousBill(Long unitId, int currentMonth, int currentYear) {
+        int prevMonth = currentMonth - 1;
+        int prevYear = currentYear;
+        if (prevMonth < 1) {
+            prevMonth = 12;
+            prevYear--;
+        }
+        MaintenanceBill prev = billRepository
+                .findByUnit_UnitIdAndBillMonthAndBillYear(unitId, prevMonth, prevYear).orElse(null);
+        if (prev == null || prev.getDueDate() == null) {
+            return BigDecimal.ZERO;
+        }
+        BigDecimal paidTotal = BigDecimal.ZERO;
+        BigDecimal paidLate = BigDecimal.ZERO;
+        for (MaintenancePayment p : paymentRepository.findByBill_BillId(prev.getBillId())) {
+            if (p.getStatus() != PaymentStatus.SUCCESS && p.getStatus() != PaymentStatus.VERIFIED) {
+                continue;
+            }
+            BigDecimal amt = p.getAppliedAmount() != null ? p.getAppliedAmount()
+                    : (p.getAmount() != null ? p.getAmount() : BigDecimal.ZERO);
+            paidTotal = paidTotal.add(amt);
+            if (p.getPaymentDate() != null && p.getPaymentDate().isAfter(prev.getDueDate())) {
+                paidLate = paidLate.add(amt);
+            }
+        }
+        if (paidLate.signum() <= 0) {
+            return BigDecimal.ZERO;
+        }
+        BigDecimal prevInterest = prev.getInterestArrears() != null ? prev.getInterestArrears() : BigDecimal.ZERO;
+        BigDecimal paidOnTime = paidTotal.subtract(paidLate);
+        BigDecimal interestOpenAtDue = prevInterest.subtract(paidOnTime).max(BigDecimal.ZERO);
+        return money(paidLate.subtract(interestOpenAtDue).max(BigDecimal.ZERO));
+    }
+
     // ======================== BILL QUERIES ========================
 
     public PagedResponse<BillDTO> getBillsByMonth(int month, int year, int page, int size, String search) {
