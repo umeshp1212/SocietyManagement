@@ -1,0 +1,14 @@
+ubuntu@ip-172-31-5-222:~/society-management$ docker exec -e MYSQL_PWD='CDwing@2019' -i society-mysql mysql -u society_app society_management < backend/src/main/resources/db/diagnose_unit_c805.sql
+unit_id
+46
+bill_id bill_month      bill_year       status  due_date        amount  principal_arrears       interest_arrears       new_interest     last_receipt_amount     total_amount    paid_amount     balance_amount  carried_into_bill_id    carried_forward_amount  created_on
+6014    11      2026    CARRIED_FORWARD 2026-11-30      2659.00 3325.00 33.00   33.00   0.00    2659.00 0.00    2659.00NULL     2659.00 2026-11-17 14:00:08.957313
+6349    12      2026    UNPAID  2026-12-31      2659.00 2659.00 0.00    0.00    0.00    5318.00 0.00    5318.00 NULL   0.00     2026-12-27 08:45:45.273236
+payment_id      bill_id amount  applied_amount  payment_date    payment_mode    status  created_on      remarks
+310     6349    2659.00 2659.00 2026-11-20      BANK_TRANSFER   REVERSED        2026-12-27 10:07:02.446177      offline bank transfer
+311     6014    2659.00 0.00    2026-11-20      BANK_TRANSFER   VERIFIED        2026-12-27 10:13:55.224260      offline bank transfer [Received 2659; applied 0.00 to this bill; surplus 2659.00 credited to unit advance]
+advance_credit_id       amount  applied_amount  balance_amount  payment_mode    status
+45      2659.00 0.00    2659.00 BANK_TRANSFER   AVAILABLE
+bill_due_day    interest_rate_percent
+0       1.00
+ubuntu@ip-172-31-5-222:~/society-management$
