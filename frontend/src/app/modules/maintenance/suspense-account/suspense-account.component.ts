@@ -46,6 +46,8 @@ interface UnitOption {
   ownerNames: string;
 }
 
+import { BulkImportButtonComponent } from '@shared/components/bulk-import';
+
 @Component({
   selector: 'app-suspense-account',
   standalone: true,
@@ -54,17 +56,21 @@ interface UnitOption {
     MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule,
     MatSelectModule, MatCheckboxModule, MatChipsModule, MatDividerModule,
     MatTooltipModule, MatSnackBarModule, SearchableSelectComponent,
-    BackButtonComponent
+    BackButtonComponent, BulkImportButtonComponent
   ],
   template: `
     <div class="container">
       <app-back-button link="/maintenance" label="Back to Bills"></app-back-button>
       <div class="page-header">
         <h2>Suspense Account</h2>
+        <div style="display: flex; gap: 8px; align-items: center;">
+        <app-bulk-import-button *ngIf="canManage()" type="SUSPENSE"
+                                (imported)="loadEntries(); loadSummary()"></app-bulk-import-button>
         <button mat-raised-button color="primary" (click)="showCreateForm = !showCreateForm" *ngIf="canManage()">
           <mat-icon>{{ showCreateForm ? 'close' : 'add' }}</mat-icon>
           {{ showCreateForm ? 'Cancel' : 'Add Suspense Entry' }}
         </button>
+        </div>
       </div>
 
       <p class="subtitle">

@@ -18,6 +18,8 @@ import { AuthService } from '@core/services/auth.service';
 import { SearchableSelectComponent } from '@shared/components/searchable-select';
 import { BackButtonComponent } from '@shared/components/back-button';
 
+import { BulkImportButtonComponent } from '@shared/components/bulk-import';
+
 @Component({
   selector: 'app-penalty-management',
   standalone: true,
@@ -25,13 +27,15 @@ import { BackButtonComponent } from '@shared/components/back-button';
     CommonModule, ReactiveFormsModule, RouterModule, MatFormFieldModule,
     MatInputModule, MatSelectModule, MatButtonModule, MatCardModule,
     MatIconModule, MatTableModule, MatChipsModule, MatSnackBarModule, MatTooltipModule,
-    SearchableSelectComponent, BackButtonComponent
+    SearchableSelectComponent, BackButtonComponent, BulkImportButtonComponent
   ],
   template: `
     <div class="container">
       <app-back-button link="/maintenance" label="Back to Bills"></app-back-button>
       <div class="page-header">
         <h2>Penalty / Fine Management</h2>
+        <app-bulk-import-button *ngIf="canManage()" type="PENALTY" label="Bulk Upload Penalties"
+                                (imported)="loadPenalties()"></app-bulk-import-button>
       </div>
 
       <!-- Add Penalty Form (only for roles that can manage penalties) -->

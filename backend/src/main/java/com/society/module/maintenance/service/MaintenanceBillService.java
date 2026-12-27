@@ -343,13 +343,21 @@ public class MaintenanceBillService {
         BigDecimal interestRatePercent = effectiveInterestRatePercent();
         BigDecimal newInterest = BigDecimal.ZERO;
         if (interestRatePercent != null && interestRatePercent.compareTo(BigDecimal.ZERO) > 0
-                && principalArrears.compareTo(BigDecimal.ZERO) > 0) {
+                ) {
+            // Interest base = principal still unpaid + principal of the PREVIOUS bill that was
+            // paid AFTER its due date (but before this bill was generated). The late-paid part
+            // was overdue at the due date, so it earns interest even though it no longer
+            // appears as arrears. It is NOT added to the bill total (it is already paid).
+            BigDecimal interestBase = principalArrears.add(
+                    latePaidPrincipalOfPreviousBill(unit.getUnitId(), request.getMonth(), request.getYear()));
+        if (interestBase.compareTo(BigDecimal.ZERO) > 0) {
             // Round the monthly interest to the nearest whole rupee (HALF_UP), the same
             // convention as the area-based Sinking/Repair fund charges, to match the
             // accountant's manually generated bills. Still a valid scale-2 money value.
-            newInterest = money(principalArrears.multiply(interestRatePercent)
+            newInterest = money(interestBase.multiply(interestRatePercent)
                     .divide(BigDecimal.valueOf(100), MONEY_SCALE, RoundingMode.HALF_UP)
                     .setScale(0, RoundingMode.HALF_UP));
+        }
         }
         BigDecimal interestArrears = money(carried.interest().add(newInterest));
 

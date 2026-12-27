@@ -33,4 +33,5 @@ SELECT bill_id, principal_arrears, interest_arrears, total_amount, paid_amount, 
 FROM maintenance_bills WHERE bill_id = 6155;
 SELECT advance_credit_id, status, balance_amount FROM unit_advance_credits WHERE advance_credit_id = 38;
 
--- If both look right: COMMIT;  otherwise: ROLLBACK;
+COMMIT;  
+-- otherwise: ROLLBACK;

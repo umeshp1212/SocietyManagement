@@ -38,6 +38,8 @@ interface UnitOption {
   ownerNames: string;
 }
 
+import { BulkImportButtonComponent } from '@shared/components/bulk-import';
+
 @Component({
   selector: 'app-opening-balance',
   standalone: true,
@@ -45,17 +47,21 @@ interface UnitOption {
     CommonModule, FormsModule, MatCardModule, MatTableModule, MatButtonModule,
     MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule,
     MatDialogModule, MatSnackBarModule, MatChipsModule, MatTooltipModule,
-    SearchableSelectComponent, BackButtonComponent
+    SearchableSelectComponent, BackButtonComponent, BulkImportButtonComponent
   ],
   template: `
     <div class="container">
       <app-back-button link="/maintenance" label="Back to Bills"></app-back-button>
       <div class="page-header">
         <h2>Opening Balances (Legacy Arrears)</h2>
+        <div style="display: flex; gap: 8px; align-items: center;">
+        <app-bulk-import-button *ngIf="canManage()" type="OPENING_BALANCE"
+                                (imported)="loadBalances(); loadSummary()"></app-bulk-import-button>
         <button mat-raised-button color="primary" (click)="showAddForm = !showAddForm" *ngIf="canManage()">
           <mat-icon>{{ showAddForm ? 'close' : 'add' }}</mat-icon>
           {{ showAddForm ? 'Cancel' : 'Add Opening Balance' }}
         </button>
+        </div>
       </div>
 
       <p class="subtitle">

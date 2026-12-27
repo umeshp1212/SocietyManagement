@@ -30,23 +30,29 @@ interface UnitOption {
  * available credit that the next generated bill auto-applies (carrying the remainder forward).
  * In-system overpayments create credits automatically; this screen is only for pre-go-live prepaid.
  */
+import { BulkImportButtonComponent } from '@shared/components/bulk-import';
+
 @Component({
   selector: 'app-opening-credit',
   standalone: true,
   imports: [
     CommonModule, FormsModule, MatCardModule, MatTableModule, MatButtonModule,
     MatIconModule, MatFormFieldModule, MatInputModule, MatSnackBarModule,
-    MatChipsModule, MatTooltipModule, MatDialogModule, SearchableSelectComponent, BackButtonComponent
+    MatChipsModule, MatTooltipModule, MatDialogModule, SearchableSelectComponent, BackButtonComponent, BulkImportButtonComponent
   ],
   template: `
     <div class="container">
       <app-back-button link="/maintenance" label="Back to Bills"></app-back-button>
       <div class="page-header">
         <h2>Opening Credits (Prepaid Before Go-Live)</h2>
+        <div style="display: flex; gap: 8px; align-items: center;">
+        <app-bulk-import-button *ngIf="canManage()" type="OPENING_CREDIT"
+                                (imported)="loadCredits()"></app-bulk-import-button>
         <button mat-raised-button color="primary" (click)="showAddForm = !showAddForm" *ngIf="canManage()">
           <mat-icon>{{ showAddForm ? 'close' : 'add' }}</mat-icon>
           {{ showAddForm ? 'Cancel' : 'Add Opening Credit' }}
         </button>
+        </div>
       </div>
 
       <p class="subtitle">

@@ -15,11 +15,14 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MaintenanceService } from '@core/services/maintenance.service';
 import { AuthService } from '@core/services/auth.service';
 
+import { BulkImportButtonComponent } from '@shared/components/bulk-import';
+
 @Component({
   selector: 'app-bill-list',
   standalone: true,
   imports: [CommonModule, RouterModule, FormsModule, MatTableModule, MatPaginatorModule,
-    MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatSelectModule, MatInputModule, MatChipsModule],
+    MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatSelectModule, MatInputModule, MatChipsModule,
+    BulkImportButtonComponent],
   template: `
     <div class="container">
       <div class="page-header">
@@ -47,6 +50,9 @@ import { AuthService } from '@core/services/auth.service';
           <button mat-raised-button color="accent" (click)="downloadCollectionRegister()">
             <mat-icon>table_view</mat-icon> Collection + Register (Excel)
           </button>
+          <app-bulk-import-button *ngIf="hasPermission('MAINTENANCE_CREATE')" type="ACCOUNTANT_BILL"
+                                  label="Upload Accountant Bills" [month]="selectedMonth" [year]="selectedYear"
+                                  (imported)="loadData()"></app-bulk-import-button>
           <a mat-raised-button color="primary" routerLink="/maintenance/generate"
              *ngIf="hasPermission('MAINTENANCE_CREATE')">
             <mat-icon>add</mat-icon> Generate Bills
