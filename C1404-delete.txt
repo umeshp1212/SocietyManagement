@@ -1,0 +1,33 @@
+ubuntu@ip-172-31-5-222:~/society-management$ git pull
+hint: Diverging branches can't be fast-forwarded, you need to either:
+hint:
+hint:   git merge --no-ff
+hint:
+hint: or:
+hint:
+hint:   git rebase
+hint:
+hint: Disable this message with "git config set advice.diverging false"
+fatal: Not possible to fast-forward, aborting.
+ubuntu@ip-172-31-5-222:~/society-management$ git merge --no-ff
+Merge made by the 'ort' strategy.
+ C1404.txt                                                             | 69 +++++++++++++++++++++++++++++++++++++++++++
+ backend/src/main/resources/db/check_wrong_year_bills_dec2027.sql      | 17 +++++++++++
+ backend/src/main/resources/db/fix_delete_wrong_year_bills_dec2027.sql | 54 +++++++++++++++++++++++++++++++++
+ 3 files changed, 140 insertions(+)
+ create mode 100644 C1404.txt
+ create mode 100644 backend/src/main/resources/db/check_wrong_year_bills_dec2027.sql
+ create mode 100644 backend/src/main/resources/db/fix_delete_wrong_year_bills_dec2027.sql
+ubuntu@ip-172-31-5-222:~/society-management$ docker exec -e MYSQL_PWD='CDwing@2019' -i society-mysql mysql -u society_app society_management < backend/src/main/resources/db/check_wrong_year_bills_dec2027.sql
+bill_year       bill_month      bills   first_created   last_created
+2027    12      1       2027-01-01 15:21:10.748094      2027-01-01 15:21:10.748094
+bill_id unit_number     total_amount    paid_amount     credit_applied  payment_rows    penalties       suspense_refs  credit_refs      carried_from
+6689    C-1404  14137.00        0.00    0.00    0       0       0       0       6206:12/2026=11297.00
+ubuntu@ip-172-31-5-222:~/society-management$ docker exec -e MYSQL_PWD='CDwing@2019' -i society-mysql mysql -u society_app society_management < backend/src/main/resources/db/fix_delete_wrong_year_bills_dec2027.sql
+bills_to_delete
+1
+bill_year       bill_month      status  bills
+2026    12      PAID    91
+2026    12      PARTIALLY_PAID  14
+2026    12      UNPAID  73
+ubuntu@ip-172-31-5-222:~/society-management$
