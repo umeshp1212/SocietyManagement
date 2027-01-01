@@ -1,0 +1,12 @@
+ubuntu@ip-172-31-5-222:~/society-management$ docker exec -e MYSQL_PWD='CDwing@2019' -i society-mysql mysql -u society_app society_management < backend/src/main/resources/db/fix_unit_d1204_dec_receipt_double_deduct.sql
+unit_id bill_id bill_month      bill_year       status  amount  principal_arrears       interest_arrears        new_interest    last_receipt_amount     adjustment      total_amount    paid_amount     balance_amount
+151     6100    11      2026    CARRIED_FORWARD 2750.00 10672.00        175.00  107.00  0.00    0.00    13597.00       3350.00  0.00
+151     6665    12      2026    PARTIALLY_PAID  2750.00 10247.00        102.00  102.00  3350.00 0.00    13099.00       3350.00  9749.00
+payment_id      bill_id amount  applied_amount  payment_date    status
+84      6100    3350.00 3350.00 2026-11-02      VERIFIED
+339     6665    3350.00 3350.00 2026-12-01      VERIFIED
+guard_ok_must_be_1
+1
+bill_id status  principal_arrears       interest_arrears        total_amount    paid_amount     balance_amount
+6665    PARTIALLY_PAID  13597.00        102.00  16449.00        3350.00 13099.00
+ubuntu@ip-172-31-5-222:~/society-management$
