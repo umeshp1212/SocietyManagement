@@ -1,0 +1,69 @@
+ubuntu@ip-172-31-5-222:~/society-management$ docker exec -e MYSQL_PWD='CDwing@2019' -i society-mysql mysql -u society_app society_management < backend/src/main/resources/db/diagnose_unit_c1404.sql
+unit_id
+80
+bill_id bill_month      bill_year       status  due_date        amount  principal_arrears       interest_arrears       new_interest     last_receipt_amount     credit_applied  adjustment      total_amount    paid_amount     balance_amount carried_into_bill_id     carried_forward_amount  created_on      modified_on
+6044    11      2026    CARRIED_FORWARD 2026-11-30      2727.00 13231.00        132.00  132.00  0.00    0.00    0.00   16090.00 0.00    0.00    6206    16090.00        2026-11-17 14:00:10.056035      2026-11-17 14:00:10.056035
+6206    12      2026    CARRIED_FORWARD 2026-12-31      2697.00 15958.00        142.00  10.00   0.00    0.00    0.00   18797.00 7500.00 0.00    6689    11297.00        2026-12-10 20:30:00.370775      2027-01-01 15:21:10.757077
+6689    12      2027    UNPAID  2027-12-31      2727.00 11297.00        113.00  113.00  0.00    0.00    0.00    14137.000.00    14137.00        NULL    0.00    2027-01-01 15:21:10.748094      2027-01-01 15:21:10.748094
+bill_id charge_code     charge_name     calculation_type        rate    amount
+6044    MAINTENANCE     Maintenance     FLAT    1700.00 1700.00
+6044    SINKING_FUND    Sinking Fund    AREA_BASED      0.10    54.00
+6044    REPAIR_FUND     Repair Fund     AREA_BASED      0.31    163.00
+6044    WATER_CHARGES   Water Charges   FLAT    350.00  650.00
+6044    PARKING_2W      Parking Charges (Two Wheeler)   FLAT    30.00   60.00
+6044    WELFARE_FUND    Welfare Fund    FLAT    100.00  100.00
+6206    MAINTENANCE     Maintenance     FLAT    1700.00 1700.00
+6206    SINKING_FUND    Sinking Fund    AREA_BASED      0.10    54.00
+6206    REPAIR_FUND     Repair Fund     AREA_BASED      0.31    163.00
+6206    WATER_CHARGES   Water Charges   FLAT    350.00  650.00
+6206    PARKING_2W      Parking Charges (Two Wheeler)   FLAT    30.00   30.00
+6206    WELFARE_FUND    Welfare Fund    FLAT    100.00  100.00
+6689    MAINTENANCE     Maintenance     FLAT    1700.00 1700.00
+6689    SINKING_FUND    Sinking Fund    AREA_BASED      0.10    54.00
+6689    REPAIR_FUND     Repair Fund     AREA_BASED      0.31    163.00
+6689    WATER_CHARGES   Water Charges   FLAT    350.00  650.00
+6689    PARKING_2W      Parking Charges (Two Wheeler)   FLAT    30.00   60.00
+6689    WELFARE_FUND    Welfare Fund    FLAT    100.00  100.00
+payment_id      bill_id amount  applied_amount  payment_date    payment_mode    status  created_on      remarks
+247     6206    7500.00 7500.00 2026-10-13      UPI     VERIFIED        2026-12-15 12:05:38.454679      Assigned from suspense entry #59 (money received 2026-10-13)
+entry_type      bill_id amount  balance_before  balance_after   performed_on    reason
+BILL_GENERATED  NULL    16090.00        0.00    16090.00        2026-11-16 12:03:52.144526      Bill regenerated
+BILL_GENERATED  NULL    16090.00        0.00    16090.00        2026-11-16 12:06:03.561885      Bill regenerated
+BILL_GENERATED  NULL    16090.00        0.00    16090.00        2026-11-16 13:04:57.664006      Bill regenerated
+BILL_GENERATED  NULL    16090.00        0.00    16090.00        2026-11-16 13:51:35.186948      Bill regenerated
+BILL_GENERATED  NULL    16090.00        0.00    16090.00        2026-11-16 15:55:14.849430      Bill regenerated
+BILL_GENERATED  NULL    16090.00        0.00    16090.00        2026-11-17 12:23:19.767064      Bill regenerated
+BILL_GENERATED  NULL    16090.00        0.00    16090.00        2026-11-17 12:38:43.555597      Bill regenerated
+BILL_GENERATED  NULL    16090.00        0.00    16090.00        2026-11-17 12:43:38.359921      Bill regenerated
+BILL_GENERATED  NULL    16090.00        0.00    16090.00        2026-11-17 12:47:00.236746      Bill regenerated
+BILL_GENERATED  NULL    16090.00        0.00    16090.00        2026-11-17 12:49:27.139438      Bill regenerated
+BILL_GENERATED  NULL    16090.00        0.00    16090.00        2026-11-17 12:53:45.382489      Bill regenerated
+BILL_GENERATED  NULL    16090.00        0.00    16090.00        2026-11-17 13:03:21.011021      Bill regenerated
+BILL_GENERATED  NULL    16090.00        0.00    16090.00        2026-11-17 14:00:10.061610      Bill regenerated
+BILL_GENERATED  NULL    18947.00        0.00    18947.00        2026-12-10 20:30:00.373482      Bill generated
+CARRIED_FORWARD 6044    -16090.00       16090.00        0.00    2026-12-13 09:40:53.000000      Balance carried forward to 12/2026 bill #6206 (migration)
+PAYMENT_APPLIED 6206    7500.00 18947.00        11447.00        2026-12-15 12:05:38.465873      Assigned from suspense entry #59 (money received 2026-10-13)
+CARRIED_FORWARD 6206    -11297.00       11297.00        0.00    2027-01-01 15:21:10.755843      Balance carried forward to DECEMBER 2027 bill #6689
+BILL_GENERATED  6689    14137.00        0.00    14137.00        2027-01-01 15:21:10.756219      Bill generated
+*************************** 1. row ***************************
+                   unit_id: 80
+                created_by: SYSTEM
+                created_on: 2026-08-11 15:29:49.367315
+               modified_by: secretary
+               modified_on: 2027-01-01 15:20:43.290730
+                 area_sqft: 521.00
+                     floor: 14
+monthly_maintenance_amount: 3327.00
+          occupancy_status: SELF_OCCUPIED
+                    status: ACTIVE
+               unit_number: C-1404
+                 unit_type: FLAT
+                      wing: C
+                  bhk_type: BHK_2
+              parking_type: TWO_WHEELER
+             water_charges: 650.00
+        four_wheeler_count: 0
+         two_wheeler_count: 2
+          water_tank_count: NULL
+   online_payment_disabled: 1
+ubuntu@ip-172-31-5-222:~/society-management$
