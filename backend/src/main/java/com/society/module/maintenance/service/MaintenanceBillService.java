@@ -125,6 +125,15 @@ public class MaintenanceBillService {
 
     @Transactional
     public Map<String, Object> generateMonthlyBills(GenerateBillsRequest request) {
+        // Refuse future months: a wrong-year bill (e.g. 12/2027 picked in Jan 2027) would
+        // carry forward and close the real previous bill.
+        java.time.YearMonth requested = java.time.YearMonth.of(request.getYear(), request.getMonth());
+        java.time.YearMonth current = java.time.YearMonth.now(java.time.ZoneId.of("Asia/Kolkata"));
+        if (requested.isAfter(current)) {
+            throw new BusinessException("Cannot generate bills for a future month ("
+                    + String.format("%02d/%d", request.getMonth(), request.getYear())
+                    + "). Latest allowed is " + String.format("%02d/%d", current.getMonthValue(), current.getYear()) + ".");
+        }
         List<Unit> units = unitRepository.findAll();
         if (request.getUnitId() != null) {
             units = units.stream()
