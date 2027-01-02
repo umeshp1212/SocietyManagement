@@ -1,0 +1,43 @@
+ubuntu@ip-172-31-5-222:~/society-management$ docker exec -e MYSQL_PWD='CDwing@2019' -i society-mysql mysql -u society_app society_management < backend/src/main/resources/db/diagnose_unit.sql
+unit_no unit_id
+C205    11
+bill_id bill_month      bill_year       status  due_date        amount  principal_arrears       interest_arrears       new_interest     last_receipt_amount     credit_applied  adjustment      total_amount    paid_amount     balance_amount carried_into_bill_id     carried_forward_amount  created_on      modified_on
+5981    11      2026    PAID    2026-11-30      2721.00 0.00    0.00    0.00    0.00    2721.00 0.00    0.00    2121.000.00     NULL    NULL    2026-11-17 14:00:08.152713      2026-12-13 18:07:38.638086
+6574    12      2026    UNPAID  2026-12-31      2721.00 0.00    21.00   21.00   2121.00 600.00  0.00    2142.00 0.00   2142.00  NULL    0.00    2026-12-27 13:17:13.883406      2027-01-02 16:10:57.949384
+bill_id charge_code     amount
+5981    MAINTENANCE     1700.00
+5981    SINKING_FUND    53.00
+5981    REPAIR_FUND     158.00
+5981    WATER_CHARGES   650.00
+5981    PARKING_2W      60.00
+5981    WELFARE_FUND    100.00
+6574    MAINTENANCE     1700.00
+6574    SINKING_FUND    53.00
+6574    REPAIR_FUND     158.00
+6574    WATER_CHARGES   650.00
+6574    PARKING_2W      60.00
+6574    WELFARE_FUND    100.00
+payment_id      bill_id amount  applied_amount  payment_date    payment_mode    status  surplus_credit_id       created_on      remarks
+234     5981    2121.00 NULL    2026-12-13      UPI     SUCCESS NULL    2026-12-13 18:07:38.633740      NULL
+advance_credit_id       amount  applied_amount  balance_amount  payment_mode    status  created_on
+1       3321.00 3321.00 0.00    OPENING APPLIED 2026-11-16 15:44:59.836471
+entry_type      bill_id payment_id      amount  balance_before  balance_after   performed_on    reason
+BILL_GENERATED  NULL    NULL    2721.00 0.00    2721.00 2026-11-16 12:03:49.319314      Bill regenerated
+BILL_GENERATED  NULL    NULL    2721.00 0.00    2721.00 2026-11-16 12:06:01.401829      Bill regenerated
+BILL_GENERATED  NULL    NULL    2721.00 0.00    2721.00 2026-11-16 13:04:55.648136      Bill regenerated
+BILL_GENERATED  NULL    NULL    2721.00 0.00    2721.00 2026-11-16 13:51:33.287926      Bill regenerated
+BILL_GENERATED  NULL    NULL    0.00    0.00    0.00    2026-11-16 15:55:11.681833      Bill regenerated
+BILL_GENERATED  NULL    NULL    0.00    0.00    0.00    2026-11-17 12:23:17.181184      Bill regenerated
+BILL_GENERATED  NULL    NULL    0.00    0.00    0.00    2026-11-17 12:38:41.454548      Bill regenerated
+BILL_GENERATED  NULL    NULL    0.00    0.00    0.00    2026-11-17 12:43:36.202936      Bill regenerated
+BILL_GENERATED  NULL    NULL    0.00    0.00    0.00    2026-11-17 12:46:58.325331      Bill regenerated
+BILL_GENERATED  NULL    NULL    0.00    0.00    0.00    2026-11-17 12:49:25.258203      Bill regenerated
+BILL_GENERATED  NULL    NULL    0.00    0.00    0.00    2026-11-17 12:53:43.303670      Bill regenerated
+BILL_GENERATED  NULL    NULL    0.00    0.00    0.00    2026-11-17 13:03:19.081254      Bill regenerated
+BILL_GENERATED  NULL    NULL    0.00    0.00    0.00    2026-11-17 14:00:08.156103      Bill regenerated
+BILL_GENERATED  NULL    NULL    2121.00 0.00    2121.00 2026-12-10 20:29:58.475587      Bill generated
+PAYMENT_APPLIED 5981    NULL    2121.00 0.00    0.00    2026-12-13 18:07:38.635468      Cashfree webhook payment (unit allocation)
+BILL_GENERATED  NULL    NULL    2142.00 0.00    2142.00 2026-12-27 08:45:43.575686      Bill regenerated
+BILL_GENERATED  NULL    NULL    2142.00 0.00    2142.00 2026-12-27 11:32:34.233797      Bill regenerated
+BILL_GENERATED  6574    NULL    2142.00 0.00    2142.00 2026-12-27 13:17:13.897069      Bill regenerated
+ubuntu@ip-172-31-5-222:~/society-management$
