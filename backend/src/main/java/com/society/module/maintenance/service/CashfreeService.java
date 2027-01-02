@@ -1134,9 +1134,9 @@ public class CashfreeService {
         // always sum to the bill's (adjusted) total.
         BigDecimal adjustment = bill.getAdjustment() != null ? bill.getAdjustment() : BigDecimal.ZERO;
         // Late fee is a fixed charge, settled with principal (before interest).
-        BigDecimal totalPrincipal = currentCharges.add(arrears).add(lateFee).subtract(adjustment).max(BigDecimal.ZERO);
+        BigDecimal totalPrincipal = currentCharges.add(arrears).add(lateFee).subtract(adjustment).subtract(creditApplied(bill)).max(BigDecimal.ZERO);
         BigDecimal paidSoFar = bill.getPaidAmount() != null ? bill.getPaidAmount() : BigDecimal.ZERO;
-        return totalPrincipal.subtract(paidSoFar).max(BigDecimal.ZERO);
+        return totalPrincipal.subtract(paidSoFar).max(BigDecimal.ZERO).min(openBalance(bill));
     }
 
     private BigDecimal getInterestOutstanding(MaintenanceBill bill) {
@@ -1147,9 +1147,22 @@ public class CashfreeService {
         BigDecimal arrears = bill.getPreviousArrears() != null ? bill.getPreviousArrears() : BigDecimal.ZERO;
         BigDecimal lateFee = bill.getLateFee() != null ? bill.getLateFee() : BigDecimal.ZERO;
         BigDecimal adjustment = bill.getAdjustment() != null ? bill.getAdjustment() : BigDecimal.ZERO;
-        BigDecimal totalPrincipal = currentCharges.add(arrears).add(lateFee).subtract(adjustment).max(BigDecimal.ZERO);
+        BigDecimal totalPrincipal = currentCharges.add(arrears).add(lateFee).subtract(adjustment).subtract(creditApplied(bill)).max(BigDecimal.ZERO);
         BigDecimal paidSoFar = bill.getPaidAmount() != null ? bill.getPaidAmount() : BigDecimal.ZERO;
         BigDecimal paidTowardsInterest = paidSoFar.subtract(totalPrincipal).max(BigDecimal.ZERO);
-        return interest.subtract(paidTowardsInterest).max(BigDecimal.ZERO);
+        return interest.subtract(paidTowardsInterest).max(BigDecimal.ZERO).min(openBalance(bill));
+    }
+
+    /** Advance credit already applied on the bill ("Less: Advance Credit Applied"); it is not owed. */
+    private static BigDecimal creditApplied(MaintenanceBill bill) {
+        return bill.getCreditApplied() != null ? bill.getCreditApplied() : BigDecimal.ZERO;
+    }
+
+    /**
+     * What is still payable on the bill. A payment line must never exceed it: a bill fully
+     * covered by advance credit (total 0) would otherwise take money meant for a later bill.
+     */
+    private static BigDecimal openBalance(MaintenanceBill bill) {
+        return bill.getBalanceAmount() != null ? bill.getBalanceAmount().max(BigDecimal.ZERO) : BigDecimal.ZERO;
     }
 }
