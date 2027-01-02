@@ -1,6 +1,6 @@
 -- Read-only diagnosis for ANY unit: bills, charge lines, payments, advance credits, ledger.
 -- Changes nothing. Pass the unit number (with or without '-') in front of the file, e.g. C-205:
-(echo "SET @unit_no='C205';"; cat backend/src/main/resources/db/diagnose_unit.sql) | docker exec -e MYSQL_PWD='...' -i society-mysql mysql -u society_app society_management
+SET @unit_no='C205';
 SET @u = (SELECT unit_id FROM units
           WHERE REPLACE(REPLACE(unit_number,'-',''),' ','') = REPLACE(REPLACE(@unit_no,'-',''),' ','') LIMIT 1);
 SELECT @unit_no AS unit_no, @u AS unit_id;
