@@ -103,6 +103,9 @@ import { BackButtonComponent } from '@shared/components/back-button';
               <mat-label>Display Order</mat-label>
               <input matInput type="number" [(ngModel)]="form.displayOrder" name="displayOrder">
             </mat-form-field>
+            <div class="active-toggle">
+              <mat-slide-toggle [(ngModel)]="form.isActive" name="isActive">Active</mat-slide-toggle>
+            </div>
             <div class="form-actions">
               <button mat-raised-button color="primary" type="submit">
                 <mat-icon>save</mat-icon> {{ editingId ? 'Update' : 'Save' }}
